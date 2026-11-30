@@ -2,7 +2,7 @@
 
 ## Контрольная точка
 
-1 декабря 2026 г. Минимальный модуль `core` собран и проверен на Windows. ДЗ №1 ожидает отдельной команды. Проверки Android-среды записываются ниже.
+1 декабря 2026 г. Этап 0 завершён. Модуль `core` собран и проверен на Windows. Android SDK подготовлен, тестовый AVD загрузился и ответил по ADB. ДЗ №1 ожидает отдельной команды.
 
 Разработка проходит через состояния «не начато», «в разработке» и «реализовано локально». Проверку, публикацию, отправку, принятие и необходимость исправлений фиксируем отдельно. Публикацию отмечаем после проверки GitHub, отправку и принятие — по сообщению владельца.
 
@@ -19,11 +19,14 @@
 
 ## Журнал проверок
 
-- Windows 11 x64, сборка 26100, AMD Ryzen 5 7500F, 12 логических процессоров, около 32 ГиБ ОЗУ и 645 ГиБ свободного места на `C:` при аудите. Виртуализация включена в прошивке, Windows видит гипервизор. Проверка состояния компонента Windows Hypervisor Platform потребовала повышения прав.
-- `git --version` — `2.56.0.windows.4` из окружения Codex. `git init --initial-branch=main` создал локальный репозиторий. Автор задан локально по данным владельца. Системный Git, `winget` и GitHub CLI не обнаружены. GitHub настраивается по отдельной команде.
+- Windows 11 x64, сборка 26100, AMD Ryzen 5 7500F, 12 логических процессоров, около 32 ГиБ ОЗУ и 645 ГиБ свободного места на `C:` при аудите. `emulator -accel-check` подтвердил работоспособность WHPX 10.0.26100. Изменения компонентов Windows и перезагрузка для этого не потребовались.
+- `git --version` — `2.56.0.windows.4` из окружения Codex. `git init --initial-branch=main` создал локальный репозиторий. Автор задан локально по данным владельца. Первый коммит `a96350b` включает каркас и проектные материалы. Проверены `.gitignore`, список файлов индекса, `git diff --cached --check` и типовые форматы секретов. Git пометил `gradlew` как исполняемый. Системный Git, `winget` и GitHub CLI не обнаружены. В командах вне песочницы потребовалось передать `git -c safe.directory=<абсолютный-путь-к-репозиторию>` из-за владельца `.git`. Глобальную настройку Git не меняли.
 - `java -version` и `javac -version` подтвердили Temurin 17.0.21.1+2 в `.stage0-tools/jdk-17.0.21.1+2`. Хеш архива сверили с метаданными Eclipse Adoptium. `JAVA_HOME` и `GRADLE_USER_HOME` задавались для процесса сборки.
 - `gradlew.bat --version` подтвердил Gradle 8.13. SHA-256 Wrapper JAR и дистрибутива соответствует [опубликованным значениям Gradle](https://gradle.org/release-checksums/). Kotlin Gradle Plugin 2.2.21 и JUnit 4.13.2 разрешились при сборке.
 - `gradlew.bat --no-daemon clean :core:build` — `BUILD SUCCESSFUL`. Отчёт JUnit содержит 1 выполненный тест, 0 ошибок, 0 падений, 0 пропусков. Тест проверил запуск на JVM 17. Отчёт находится в `core/build/reports/tests/test/index.html`, XML — в `core/build/test-results/test/TEST-com.klein.studentplanner.CoreSmokeTest.xml`.
+- Android Studio Rabbit 2 2026.2.2 Patch 3 (`AI-262.10968.63.2622.17032966`) и SDK Command-line Tools 22.0 распакованы из официальных ZIP с проверкой SHA-256. Встроенный JBR запустился и сообщил версию 25.0.4.1. Gradle для `core` запускался с Temurin 17. GUI-синхронизация проекта в IDE не проверялась.
+- `sdkmanager --install` установил Android SDK Platform 36 rev. 2, Build-Tools 36.1.0, Platform-Tools 37.0.3, Emulator 37.3.10 и AOSP-образ API 36 x86_64 rev. 2. `adb version` подтвердил 37.0.3-16887417, `aapt2 version` — 2.20-14042983. Инструменты хранятся в `.stage0-tools/android-sdk`.
+- `avdmanager create avd` создал `StudentPlanner_API_36` на профиле Pixel 7. Запуск `emulator -avd StudentPlanner_API_36 -no-window` с WHPX завершил загрузку примерно за 51 секунду. `adb devices -l` показал `emulator-5556 device`, команды `adb shell getprop` вернули `sys.boot_completed=1` и API `36`. Эмулятор остановлен через `adb emu kill`. Профиль AVD лежит в `.stage0-tools/android-user/avd`, журнал — `.stage0-tools/emulator-stage0.stdout.log`. Предупреждение `avdmanager` об отсутствии `devices.xml` в образе не помешало создать AVD и подтвердить загрузку.
 
 ## Журнал решений и блокеров
 

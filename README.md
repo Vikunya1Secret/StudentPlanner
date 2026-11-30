@@ -22,19 +22,23 @@ Kotlin 2.2.21, Gradle Wrapper 8.13, JDK 17, JUnit 4.13.2. Android-модуль �
 
 Для сборки `core` требуются JDK 17 и доступ к репозиториям зависимостей при первом запуске. Настройте `JAVA_HOME` на каталог JDK 17. На рабочем компьютере проекта Temurin распакован в `.stage0-tools`, точная версия записана в [PROGRESS.md](PROGRESS.md).
 
-Windows (PowerShell):
+В PowerShell на компьютере, где выполнялся этап 0, первые две команды выбирают подготовленный JDK и кэш. Если `JAVA_HOME` уже указывает на JDK 17, достаточно команды сборки.
 
 ```powershell
+$env:JAVA_HOME = (Resolve-Path '.stage0-tools/jdk-17.0.21.1+2').Path
+$env:GRADLE_USER_HOME = Join-Path (Get-Location) '.stage0-tools/gradle-home'
 .\gradlew.bat --no-daemon clean :core:build
 ```
 
-Linux/macOS:
+На Linux и macOS запустите:
 
 ```bash
 ./gradlew --no-daemon clean :core:build
 ```
 
 Отчёт тестов: `core/build/reports/tests/test/index.html`. На этапе 0 предусмотрен технический smoke-тест; функциональные тесты появятся в ДЗ №1. Android-модуль и инструкция запуска APK будут добавлены в ДЗ №2.
+
+Для запуска из Android Studio откройте корневую папку проекта. В настройках Gradle выберите Temurin 17 из `.stage0-tools` как Gradle JDK. Локальная IDE находится в `.stage0-tools/android-studio`, а каталог SDK — в `.stage0-tools/android-sdk`.
 
 ## Документация
 
