@@ -3,10 +3,9 @@ package com.klein.studentplanner.storage
 import com.klein.studentplanner.model.Assignment
 import com.klein.studentplanner.model.AssignmentId
 import com.klein.studentplanner.serialization.json
-import com.klein.studentplanner.serialization.parse
+import com.klein.studentplanner.serialization.readAssignmentFile
 import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONParserConfiguration
+import org.slf4j.LoggerFactory
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -29,7 +28,8 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
         }
 
     fun add(assignment: Assignment) {
-        items[assignment.uid] = assignment
+        val replaced = items.put(assignment.uid, assignment) != null
+        logger.info(if (replaced) "add: replaced assignment" else "add: new assignment")
         items.removeExpired(clock.instant())
     }
 
@@ -40,62 +40,78 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
 
     fun delete(uid: AssignmentId): Boolean {
         items.removeExpired(clock.instant())
-        return items.remove(uid) != null
+        val removed = items.remove(uid) != null
+        logger.info("delete: removed={}", removed)
+        return removed
     }
 
     @Throws(IOException::class)
     fun save(file: File) {
         items.removeExpired(clock.instant())
-        val json = JSONArray()
-        items.values.forEach { json.put(it.json) }
-        val target = file.toPath().toAbsolutePath()
-        val directory = target.parent ?: throw IOException("Assignment file must have a parent directory: $target")
-        val temporary = Files.createTempFile(directory, ".student-planner-", ".tmp")
-        Closeable { Files.deleteIfExists(temporary) }.use {
-            Files.newBufferedWriter(temporary, Charsets.UTF_8).use { it.write(json.toString()) }
-            Files.move(temporary, target, ATOMIC_MOVE, REPLACE_EXISTING)
+        logger.info("save: started, count={}", items.size)
+        try {
+            val json = JSONArray()
+            items.values.forEach { json.put(it.json) }
+            val target = file.toPath().toAbsolutePath()
+            val directory = target.parent ?: throw IOException("Assignment file must have a parent directory")
+            val temporary = Files.createTempFile(directory, ".student-planner-", ".tmp")
+            Closeable { Files.deleteIfExists(temporary) }.use {
+                Files.newBufferedWriter(temporary, Charsets.UTF_8).use { it.write(json.toString()) }
+                Files.move(temporary, target, ATOMIC_MOVE, REPLACE_EXISTING)
+            }
+            logger.info("save: completed, count={}", items.size)
+        } catch (failure: IOException) {
+            logger.error("save: failed", failure)
+            throw failure
         }
     }
 
     @Throws(IOException::class)
     fun load(file: File): LoadResult {
-        val text = try {
-            Files.newBufferedReader(file.toPath(), Charsets.UTF_8).use { it.readText() }
+        logger.info("load: started")
+        return try {
+            val entries = Files.newBufferedReader(file.toPath(), Charsets.UTF_8).use(::readAssignmentFile)
+            restore(entries)
         } catch (_: NoSuchFileException) {
-            return LoadResult(false, 0, 0, 0, items.removeExpired(clock.instant()))
+            logger.info("load: file missing")
+            LoadResult(false, 0, 0, 0, items.removeExpired(clock.instant()))
+        } catch (failure: IOException) {
+            logger.error("load: failed", failure)
+            throw failure
         }
-        // JSON-java can interpret a raw NUL as the end of input even in strict mode.
-        if (text.any { it < ' ' && it != '\t' && it != '\r' && it != '\n' }) {
-            throw IOException("Invalid assignment file: unescaped control character")
-        }
-        val json = try {
-            JSONArray(text, JSONParserConfiguration().withStrictMode())
-        } catch (failure: JSONException) {
-            throw IOException("Invalid assignment file: expected a JSON array", failure)
-        }
+    }
 
+    private fun restore(entries: List<Assignment?>): LoadResult {
         val loaded = linkedMapOf<AssignmentId, Assignment>()
         var skipped = 0
         var duplicates = 0
-        for (index in 0 until json.length()) {
-            val assignment = json.optJSONObject(index)?.let { Assignment.parse(it) }
+        for (assignment in entries) {
             if (assignment == null) {
                 skipped++
             } else if (loaded.put(assignment.uid, assignment) != null) {
                 duplicates++
             }
         }
+        if (skipped > 0) logger.warn("load: skipped invalid records, count={}", skipped)
+        if (duplicates > 0) logger.warn("load: replaced duplicate records, count={}", duplicates)
         if (loaded.isEmpty() && skipped > 0) {
             throw IOException("Invalid assignment file: no valid entries in a non-empty array")
         }
         val expired = loaded.removeExpired(clock.instant())
         items = loaded
+        logger.info("load: completed, count={}", loaded.size)
         return LoadResult(true, loaded.size, skipped, duplicates, expired)
     }
 
     private fun MutableMap<AssignmentId, Assignment>.removeExpired(now: Instant): Int {
         val before = size
         values.removeIf { assignment -> assignment.deadline?.let { it <= now } == true }
-        return before - size
+        val count = before - size
+        if (count > 0) logger.info("expiry: removed assignments, count={}", count)
+        return count
+    }
+
+    private companion object {
+        val logger = LoggerFactory.getLogger(FileStorage::class.java)
     }
 }

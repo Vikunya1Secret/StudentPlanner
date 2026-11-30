@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="planner_brand">#164B42</color>
+    <color name="planner_surface">#F3F8F5</color>
+    <style name="Theme.StudentPlanner" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/planner_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.StudentPlanner.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/planner_brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_planner_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.StudentPlanner</item>
+    </style>
+</resources>

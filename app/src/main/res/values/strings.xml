@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StudentPlanner</string>
+    <string name="study_planner">Планировщик учебных заданий</string>
+    <string name="storage_error">Не удалось открыть список заданий</string>
+    <string name="sample_assignment">Проверить список заданий на неделю</string>
+    <string name="sample_subject">Учебный план</string>
+    <string name="stored_assignments">Заданий в хранилище — %d</string>
+</resources>

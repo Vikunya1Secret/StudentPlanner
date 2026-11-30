@@ -26,32 +26,34 @@ val Assignment.json: JSONObject
         deadline?.let { put(DEADLINE, it.toEpochMilli()) }
     }
 
-fun Assignment.Companion.parse(json: JSONObject): Assignment? {
-    val uid = (json.opt(UID) as? String)?.let(AssignmentId::parse) ?: return null
-    val text = (json.opt(TEXT) as? String)?.takeIf(String::isNotBlank) ?: return null
-    val subject = (json.opt(SUBJECT) as? String)?.takeIf(String::isNotBlank) ?: return null
-    val importance = when (val value = json.optionalValue(IMPORTANCE)) {
+fun Assignment.Companion.parse(json: JSONObject): Assignment? = parseAssignment { key ->
+    json.opt(key).takeUnless { it === JSONObject.NULL }
+}
+
+internal fun parseAssignment(read: (String) -> Any?): Assignment? {
+    val uid = (read(UID) as? String)?.let(AssignmentId::parse) ?: return null
+    val text = (read(TEXT) as? String)?.takeIf(String::isNotBlank) ?: return null
+    val subject = (read(SUBJECT) as? String)?.takeIf(String::isNotBlank) ?: return null
+    val importance = when (val value = read(IMPORTANCE)) {
         null -> Importance.NORMAL
         is String -> Importance.entries.find { it.name == value } ?: return null
         else -> return null
     }
-    val color = when (val value = json.optionalValue(COLOR)) {
+    val color = when (val value = read(COLOR)) {
         null -> AssignmentColor.WHITE
         is String -> AssignmentColor.parse(value) ?: return null
         else -> return null
     }
-    val deadline = when (val value = json.optionalValue(DEADLINE)) {
+    val deadline = when (val value = read(DEADLINE)) {
         null -> null
         is Int -> Instant.ofEpochMilli(value.toLong())
         is Long -> Instant.ofEpochMilli(value)
         else -> return null
     }
-    val isDone = when (val value = json.optionalValue(IS_DONE)) {
+    val isDone = when (val value = read(IS_DONE)) {
         null -> false
         is Boolean -> value
         else -> return null
     }
     return Assignment(uid, text, subject, importance, color, deadline, isDone)
 }
-
-private fun JSONObject.optionalValue(key: String): Any? = opt(key).takeUnless { it === JSONObject.NULL }
