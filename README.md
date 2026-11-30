@@ -4,7 +4,7 @@
 
 ## Состояние проекта
 
-Подготовлен и проверен минимальный Kotlin/JVM-модуль `core`. Он содержит технический smoke-тест. Текущее состояние среды и заданий описано в [PROGRESS.md](PROGRESS.md).
+В Kotlin/JVM-модуле `core` реализованы модель учебного задания, JSON-адаптер и файловое хранилище с очисткой по дедлайну. Результаты проверок и границы ДЗ №1 описаны в [отчёте](docs/homework-01/README.md).
 
 ## Планируемые возможности
 
@@ -36,7 +36,7 @@ $env:GRADLE_USER_HOME = Join-Path (Get-Location) '.stage0-tools/gradle-home'
 ./gradlew --no-daemon clean :core:build
 ```
 
-Отчёт тестов: `core/build/reports/tests/test/index.html`. На этапе 0 предусмотрен технический smoke-тест; функциональные тесты появятся в ДЗ №1. Android-модуль и инструкция запуска APK будут добавлены в ДЗ №2.
+Отчёт тестов находится в `core/build/reports/tests/test/index.html`. Android-модуль и инструкция запуска APK появятся в ДЗ №2.
 
 Для запуска из Android Studio откройте корневую папку проекта. В настройках Gradle выберите Temurin 17 из `.stage0-tools` как Gradle JDK. Локальная IDE находится в `.stage0-tools/android-studio`, а каталог SDK — в `.stage0-tools/android-sdk`.
 
