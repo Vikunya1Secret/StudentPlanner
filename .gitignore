@@ -1,0 +1,22 @@
+# Local course notes (never publish)
+/course-materials/
+# Local environment and build output
+.gradle/
+.kotlin/
+/.stage0-tools/
+**/build/
+.idea/
+*.iml
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.hprof
+*.apk
+*.aab
+*.log
+.DS_Store
+Thumbs.db
+# Do not ignore Gradle wrapper JAR
