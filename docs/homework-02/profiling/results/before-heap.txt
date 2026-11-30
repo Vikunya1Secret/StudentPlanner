@@ -1,0 +1,104 @@
+MainActivity: live=1 destroyed=4 total=5
+Destroyed instances directly in ProfileDemo.retained: 4
+Strong reference paths to the destroyed instances:
+┬───
+│ GC Root: Thread object
+│
+├─ android.os.HandlerThread instance
+│    Leaking: UNKNOWN
+│    ↓ Thread.contextClassLoader
+│             ~~~~~~~~~~~~~~~~~~
+├─ dalvik.system.PathClassLoader instance
+│    Leaking: UNKNOWN
+│    ↓ ClassLoader.runtimeInternalObjects
+│                  ~~~~~~~~~~~~~~~~~~~~~~
+├─ java.lang.Object[] array
+│    Leaking: UNKNOWN
+│    ↓ Object[329]
+│            ~~~~~
+├─ com.klein.studentplanner.ProfileDemo class
+│    Leaking: UNKNOWN
+│    ↓ static ProfileDemo.retained
+│                         ~~~~~~~~
+├─ java.util.ArrayList instance
+│    Leaking: UNKNOWN
+│    ↓ ArrayList[0]
+│               ~~~
+╰→ com.klein.studentplanner.MainActivity instance
+​     Leaking: YES (This is the leaking object)
+┬───
+│ GC Root: Thread object
+│
+├─ android.os.HandlerThread instance
+│    Leaking: UNKNOWN
+│    ↓ Thread.contextClassLoader
+│             ~~~~~~~~~~~~~~~~~~
+├─ dalvik.system.PathClassLoader instance
+│    Leaking: UNKNOWN
+│    ↓ ClassLoader.runtimeInternalObjects
+│                  ~~~~~~~~~~~~~~~~~~~~~~
+├─ java.lang.Object[] array
+│    Leaking: UNKNOWN
+│    ↓ Object[329]
+│            ~~~~~
+├─ com.klein.studentplanner.ProfileDemo class
+│    Leaking: UNKNOWN
+│    ↓ static ProfileDemo.retained
+│                         ~~~~~~~~
+├─ java.util.ArrayList instance
+│    Leaking: UNKNOWN
+│    ↓ ArrayList[1]
+│               ~~~
+╰→ com.klein.studentplanner.MainActivity instance
+​     Leaking: YES (This is the leaking object)
+┬───
+│ GC Root: Thread object
+│
+├─ android.os.HandlerThread instance
+│    Leaking: UNKNOWN
+│    ↓ Thread.contextClassLoader
+│             ~~~~~~~~~~~~~~~~~~
+├─ dalvik.system.PathClassLoader instance
+│    Leaking: UNKNOWN
+│    ↓ ClassLoader.runtimeInternalObjects
+│                  ~~~~~~~~~~~~~~~~~~~~~~
+├─ java.lang.Object[] array
+│    Leaking: UNKNOWN
+│    ↓ Object[329]
+│            ~~~~~
+├─ com.klein.studentplanner.ProfileDemo class
+│    Leaking: UNKNOWN
+│    ↓ static ProfileDemo.retained
+│                         ~~~~~~~~
+├─ java.util.ArrayList instance
+│    Leaking: UNKNOWN
+│    ↓ ArrayList[2]
+│               ~~~
+╰→ com.klein.studentplanner.MainActivity instance
+​     Leaking: YES (This is the leaking object)
+┬───
+│ GC Root: Thread object
+│
+├─ android.os.HandlerThread instance
+│    Leaking: UNKNOWN
+│    ↓ Thread.contextClassLoader
+│             ~~~~~~~~~~~~~~~~~~
+├─ dalvik.system.PathClassLoader instance
+│    Leaking: UNKNOWN
+│    ↓ ClassLoader.runtimeInternalObjects
+│                  ~~~~~~~~~~~~~~~~~~~~~~
+├─ java.lang.Object[] array
+│    Leaking: UNKNOWN
+│    ↓ Object[329]
+│            ~~~~~
+├─ com.klein.studentplanner.ProfileDemo class
+│    Leaking: UNKNOWN
+│    ↓ static ProfileDemo.retained
+│                         ~~~~~~~~
+├─ java.util.ArrayList instance
+│    Leaking: UNKNOWN
+│    ↓ ArrayList[3]
+│               ~~~
+╰→ com.klein.studentplanner.MainActivity instance
+​     Leaking: YES (This is the leaking object)
+Destroyed instances without a strong path: 0

@@ -4,7 +4,7 @@
 
 ## Состояние проекта
 
-В Kotlin/JVM-модуле `core` реализованы модель учебного задания, JSON-адаптер и файловое хранилище с очисткой по дедлайну. Результаты проверок и границы ДЗ №1 описаны в [отчёте](docs/homework-01/README.md).
+В Kotlin/JVM-модуле `core` реализованы модель учебного задания, JSON-адаптер и файловое хранилище с очисткой по дедлайну. Android-модуль `app` открывает файл во внутреннем каталоге и показывает стартовый экран Compose. Проверки описаны в отчётах [ДЗ №1](docs/homework-01/README.md) и [ДЗ №2](docs/homework-02/README.md).
 
 ## Планируемые возможности
 
@@ -36,7 +36,7 @@ $env:GRADLE_USER_HOME = Join-Path (Get-Location) '.stage0-tools/gradle-home'
 ./gradlew --no-daemon clean :core:build
 ```
 
-Отчёт тестов находится в `core/build/reports/tests/test/index.html`. Android-модуль и инструкция запуска APK появятся в ДЗ №2.
+Отчёт тестов находится в `core/build/reports/tests/test/index.html`. Для Android установите SDK Platform 36 и Build Tools 36.1.0, задайте `ANDROID_HOME` и выполните `gradlew.bat :app:assembleDebug`. APK находится в `app/build/outputs/apk/debug/app-debug.apk`.
 
 Для запуска из Android Studio откройте корневую папку проекта. В настройках Gradle выберите Temurin 17 из `.stage0-tools` как Gradle JDK. Локальная IDE находится в `.stage0-tools/android-studio`, а каталог SDK — в `.stage0-tools/android-sdk`.
 

@@ -1,0 +1,10 @@
+--------- beginning of main
+I/PlannerActivity( 3117): onCreate
+I/PlannerActivity( 3117): onDestroy changingConfiguration=true
+I/PlannerActivity( 3117): onCreate
+I/PlannerActivity( 3117): onDestroy changingConfiguration=true
+I/PlannerActivity( 3117): onCreate
+I/PlannerActivity( 3117): onDestroy changingConfiguration=true
+I/PlannerActivity( 3117): onCreate
+I/PlannerActivity( 3117): onDestroy changingConfiguration=true
+I/PlannerActivity( 3117): onCreate

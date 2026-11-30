@@ -1,0 +1,233 @@
+--------- beginning of main
+I/FileStorage( 2529): load: started
+W/FileStorage( 2529): load: skipped invalid records, count=2
+W/FileStorage( 2529): load: replaced duplicate records, count=1
+I/FileStorage( 2529): load: completed, count=1
+I/FileStorage( 2529): load: started
+E/FileStorage( 2529): load: failed
+E/FileStorage( 2529): com.fasterxml.jackson.core.JsonParseException: Unexpected character (']' (code 93)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+E/FileStorage( 2529):  at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 135]
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.JsonParser._constructReadException(JsonParser.java:2672)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.base.ParserMinimalBase._reportUnexpectedChar(ParserMinimalBase.java:742)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._handleOddValue(ReaderBasedJsonParser.java:2054)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:780)
+E/FileStorage( 2529): 	at com.klein.studentplanner.serialization.AssignmentFileJsonKt.readAssignmentFile(AssignmentFileJson.kt:23)
+E/FileStorage( 2529): 	at com.klein.studentplanner.storage.FileStorage.load(FileStorage.kt:73)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid$lambda$0(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.$r8$lambda$-ehIYUnW9OiPTfJETbyQwonYeMY(Unknown Source:0)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:1001)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:981)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at java.lang.reflect.Method.invoke(Native Method)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+E/FileStorage( 2529): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+E/FileStorage( 2529): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+E/FileStorage( 2529): 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+E/FileStorage( 2529): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+E/FileStorage( 2529): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+I/FileStorage( 2529): load: started
+E/FileStorage( 2529): load: failed
+E/FileStorage( 2529): com.fasterxml.jackson.core.JsonParseException: Illegal character ((CTRL-CHAR, code 0)): only regular white space (\r, \n, \t) is allowed between tokens
+E/FileStorage( 2529):  at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 136]
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.JsonParser._constructError(JsonParser.java:2596)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.JsonParser._constructReadException(JsonParser.java:2622)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.base.ParserMinimalBase._throwInvalidSpace(ParserMinimalBase.java:777)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser._skipWSOrEnd(ReaderBasedJsonParser.java:2508)
+E/FileStorage( 2529): 	at com.fasterxml.jackson.core.json.ReaderBasedJsonParser.nextToken(ReaderBasedJsonParser.java:673)
+E/FileStorage( 2529): 	at com.klein.studentplanner.serialization.AssignmentFileJsonKt.readAssignmentFile(AssignmentFileJson.kt:33)
+E/FileStorage( 2529): 	at com.klein.studentplanner.storage.FileStorage.load(FileStorage.kt:73)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid$lambda$0(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.$r8$lambda$-ehIYUnW9OiPTfJETbyQwonYeMY(Unknown Source:0)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:1001)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:981)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at java.lang.reflect.Method.invoke(Native Method)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+E/FileStorage( 2529): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+E/FileStorage( 2529): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+E/FileStorage( 2529): 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+E/FileStorage( 2529): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+E/FileStorage( 2529): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+I/FileStorage( 2529): load: started
+E/FileStorage( 2529): load: failed
+E/FileStorage( 2529): java.io.IOException: Invalid assignment file: unexpected data after array
+E/FileStorage( 2529): 	at com.klein.studentplanner.serialization.AssignmentFileJsonKt.readAssignmentFile(AssignmentFileJson.kt:34)
+E/FileStorage( 2529): 	at com.klein.studentplanner.storage.FileStorage.load(FileStorage.kt:73)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid$lambda$0(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.$r8$lambda$-ehIYUnW9OiPTfJETbyQwonYeMY(Unknown Source:0)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:1001)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:981)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid(StorageIntegrationTest.kt:79)
+E/FileStorage( 2529): 	at java.lang.reflect.Method.invoke(Native Method)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+E/FileStorage( 2529): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+E/FileStorage( 2529): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+E/FileStorage( 2529): 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+E/FileStorage( 2529): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+E/FileStorage( 2529): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+I/FileStorage( 2529): save: started, count=1
+E/FileStorage( 2529): save: failed
+E/FileStorage( 2529): java.nio.file.NoSuchFileException: files/junit1888383827669282844/missing/.student-planner-4617008240088621611.tmp
+E/FileStorage( 2529): 	at sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:220)
+E/FileStorage( 2529): 	at java.nio.file.Files.newByteChannel(Files.java:361)
+E/FileStorage( 2529): 	at java.nio.file.Files.createFile(Files.java:632)
+E/FileStorage( 2529): 	at java.nio.file.TempFileHelper.create(TempFileHelper.java:138)
+E/FileStorage( 2529): 	at java.nio.file.TempFileHelper.createTempFile(TempFileHelper.java:161)
+E/FileStorage( 2529): 	at java.nio.file.Files.createTempFile(Files.java:852)
+E/FileStorage( 2529): 	at com.klein.studentplanner.storage.FileStorage.save(FileStorage.kt:57)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid$lambda$1(StorageIntegrationTest.kt:82)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.$r8$lambda$HuctS8sJtwlpgsSATKSl6O_4rFc(Unknown Source:0)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:1001)
+E/FileStorage( 2529): 	at org.junit.Assert.assertThrows(Assert.java:981)
+E/FileStorage( 2529): 	at com.klein.studentplanner.StorageIntegrationTest.strictFileParserPreservesStateOnAndroid(StorageIntegrationTest.kt:82)
+E/FileStorage( 2529): 	at java.lang.reflect.Method.invoke(Native Method)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+E/FileStorage( 2529): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+E/FileStorage( 2529): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+E/FileStorage( 2529): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+E/FileStorage( 2529): 	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+E/FileStorage( 2529): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+E/FileStorage( 2529): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+E/FileStorage( 2529): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+E/FileStorage( 2529): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+E/FileStorage( 2529): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+E/FileStorage( 2529): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)
+E/FileStorage( 2529): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+I/PlannerActivity( 2529): onCreate
+I/FileStorage( 2529): load: started
+I/FileStorage( 2529): load: file missing
+I/FileStorage( 2529): add: new assignment
+I/FileStorage( 2529): save: started, count=1
+I/FileStorage( 2529): save: completed, count=1
+I/PlannerActivity( 2529): onDestroy changingConfiguration=true
+I/PlannerActivity( 2529): onCreate
+I/FileStorage( 2529): load: started
+I/FileStorage( 2529): load: completed, count=1
+I/FileStorage( 2529): load: started
+I/FileStorage( 2529): load: completed, count=1
+I/PlannerActivity( 2529): onDestroy changingConfiguration=false
+I/FileStorage( 2529): load: started
+I/FileStorage( 2529): load: file missing
+I/FileStorage( 2529): add: new assignment
+I/FileStorage( 2529): add: replaced assignment
+I/FileStorage( 2529): add: new assignment
+I/FileStorage( 2529): save: started, count=2
+I/FileStorage( 2529): save: completed, count=2
+I/FileStorage( 2529): load: started
+I/FileStorage( 2529): expiry: removed assignments, count=1
+I/FileStorage( 2529): load: completed, count=1
+I/FileStorage( 2529): delete: removed=true
+I/FileStorage( 2529): save: started, count=0
+I/FileStorage( 2529): save: completed, count=0
+I/PlannerActivity( 2597): onCreate
+I/FileStorage( 2597): load: started
+I/FileStorage( 2597): load: completed, count=1
+I/PlannerActivity( 2637): onCreate
+I/FileStorage( 2637): load: started
+I/FileStorage( 2637): load: completed, count=1

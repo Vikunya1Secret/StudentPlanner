@@ -1,0 +1,1 @@
+MainActivity: live=1 destroyed=0 total=1

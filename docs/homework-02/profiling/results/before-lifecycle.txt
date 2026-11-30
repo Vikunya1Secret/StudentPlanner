@@ -1,0 +1,15 @@
+--------- beginning of main
+I/PlannerActivity( 3359): onCreate
+I/PlannerProfileDemo( 3359): retained=1, threadCpuNs=448975953
+I/PlannerActivity( 3359): onDestroy changingConfiguration=true
+I/PlannerActivity( 3359): onCreate
+I/PlannerProfileDemo( 3359): retained=2, threadCpuNs=434229338
+I/PlannerActivity( 3359): onDestroy changingConfiguration=true
+I/PlannerActivity( 3359): onCreate
+I/PlannerProfileDemo( 3359): retained=3, threadCpuNs=425404162
+I/PlannerActivity( 3359): onDestroy changingConfiguration=true
+I/PlannerActivity( 3359): onCreate
+I/PlannerProfileDemo( 3359): retained=4, threadCpuNs=433138375
+I/PlannerActivity( 3359): onDestroy changingConfiguration=true
+I/PlannerActivity( 3359): onCreate
+I/PlannerProfileDemo( 3359): retained=5, threadCpuNs=439376136

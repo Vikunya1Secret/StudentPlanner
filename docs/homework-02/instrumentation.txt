@@ -1,0 +1,6 @@
+
+com.klein.studentplanner.StorageIntegrationTest:...
+
+Time: 2.492
+
+OK (3 tests)

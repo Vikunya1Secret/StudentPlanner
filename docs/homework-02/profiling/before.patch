@@ -1,0 +1,48 @@
+diff --git a/app/src/main/kotlin/com/klein/studentplanner/MainActivity.kt b/app/src/main/kotlin/com/klein/studentplanner/MainActivity.kt
+--- a/app/src/main/kotlin/com/klein/studentplanner/MainActivity.kt
++++ b/app/src/main/kotlin/com/klein/studentplanner/MainActivity.kt
+@@ -35,6 +35,7 @@
+         super.onCreate(savedInstanceState)
+         enableEdgeToEdge()
+         Log.i(TAG, "onCreate")
++        ProfileDemo.onCreate(this)
+         Trace.beginSection("StudentPlanner.loadAssignments")
+         val count = try {
+             loadAssignments()
+diff --git a/app/src/main/kotlin/com/klein/studentplanner/ProfileDemo.kt b/app/src/main/kotlin/com/klein/studentplanner/ProfileDemo.kt
+new file mode 100644
+--- /dev/null
++++ b/app/src/main/kotlin/com/klein/studentplanner/ProfileDemo.kt
+@@ -0,0 +1,32 @@
++package com.klein.studentplanner
++
++import android.os.Debug
++import android.os.SystemClock
++import android.os.Trace
++import android.util.Log
++
++/** Isolated fixture for the before recording. */
++internal object ProfileDemo {
++    private val retained = ArrayList<MainActivity>(8)
++    @Volatile private var sink = 0L
++
++    fun onCreate(activity: MainActivity) {
++        if (retained.size < 8) retained.add(activity)
++        Trace.beginSection("ProfileDemo.busyOnCreate")
++        val cpuStart = Debug.threadCpuTimeNanos()
++        val end = SystemClock.elapsedRealtimeNanos() + 450_000_000L
++        var value = sink
++        try {
++            do {
++                repeat(4096) {
++                    value = value * 6364136223846793005L + 1
++                    value = value xor (value ushr 17)
++                }
++            } while (SystemClock.elapsedRealtimeNanos() < end)
++            sink = value
++        } finally {
++            Trace.endSection()
++        }
++        Log.i("PlannerProfileDemo", "retained=${retained.size}, threadCpuNs=${Debug.threadCpuTimeNanos() - cpuStart}")
++    }
++}
