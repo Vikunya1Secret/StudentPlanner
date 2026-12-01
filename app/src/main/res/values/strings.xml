@@ -1,9 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">StudentPlanner</string>
-    <string name="study_planner">Планировщик учебных заданий</string>
     <string name="storage_error">Не удалось открыть список заданий</string>
     <string name="sample_assignment">Проверить список заданий на неделю</string>
     <string name="sample_subject">Учебный план</string>
-    <string name="stored_assignments">Заданий в хранилище — %d</string>
+    <string name="editor_title">Редактирование задания</string>
+    <string name="editor_draft">Изменения остаются в черновике</string>
+    <string name="editor_subject">Учебный предмет</string>
+    <string name="editor_description">Описание задания</string>
+    <string name="editor_deadline">Дедлайн</string>
+    <string name="editor_no_deadline">Без срока</string>
+    <string name="editor_choose_date">Выбрать дату</string>
+    <string name="editor_change_date">Изменить дату</string>
+    <string name="editor_remove_date">Убрать срок</string>
+    <string name="editor_done">Задание выполнено</string>
+    <string name="editor_color">Цветовая метка</string>
+    <string name="color_white">Белый</string>
+    <string name="color_mint">Мятный</string>
+    <string name="color_blue">Голубой</string>
+    <string name="color_amber">Янтарный</string>
+    <string name="color_pink">Розовый</string>
+    <string name="color_custom">Свой цвет</string>
+    <string name="color_custom_value">Свой цвет %1$s</string>
+    <string name="color_edit">Изменить свой цвет</string>
+    <string name="color_hint">Удерживайте палитру, чтобы изменить свой цвет.</string>
+    <string name="color_brightness">Яркость</string>
+    <string name="color_brightness_percent">%1$d%%</string>
+    <string name="color_sample">Образец цвета %1$s</string>
+    <string name="color_palette">Палитра оттенков и насыщенности</string>
+    <string name="editor_importance">Важность</string>
+    <string name="importance_low">Низкая</string>
+    <string name="importance_normal">Обычная</string>
+    <string name="importance_high">Высокая</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_confirm">Готово</string>
 </resources>
