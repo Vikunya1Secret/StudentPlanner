@@ -43,14 +43,15 @@ Android Emulator 37.3.10, Pixel 7 с Android API 36 x86_64 и аппаратны
 
 Для повтора соберите копию проекта с применённым `before.patch` в отдельном каталоге. Установите нужный APK на Pixel 7 и вызовите `capture.ps1` с `-Variant before` или `-Variant after` и с новым `-OutputDirectory`. По завершении установите штатный `app-debug.apk` из `app/build/outputs/apk/debug`.
 
-## Обязательные скриншоты Android Profiler
+## Скриншоты Android Studio Profiler
 
-Автоматический доступ к окнам Windows завершался ошибкой `trusted Node process exited unexpectedly; kernel reset` в навыке computer-use и резервном интерфейсе. Измерения выполнены и сохранены. Для сдачи нужны четыре снимка интерфейса профайлера. Достаточно импортировать уже снятые файлы, повторять эксперименты не требуется.
+Владелец подключил существующие Android SDK и JDK 17 в Android Studio, подтвердил успешную синхронизацию Gradle и импортировал четыре исходные записи из `.stage0-tools/hw2-evidence` через **Past Recordings → Import recording**. Снимки сверены с результатами Perfetto и Shark.
 
-1. Откройте `.stage0-tools/android-studio/bin/studio64.exe`, затем корневую папку проекта. При первом импорте выберите Temurin 17 из `.stage0-tools/jdk-17.0.21.1+2` как Gradle JDK и `.stage0-tools/android-sdk` как Android SDK. Конфигурация проекта для запуска — `app`, вариант `debug`, устройство `StudentPlanner_API_36`.
-2. Откройте **View → Tool Windows → Profiler**. В **Past Recordings** нажмите **Import recording** и выберите `after.cpu.perfetto-trace` из `.stage0-tools/hw2-evidence`. Если диалог фильтрует расширения, сделайте копию того же файла с расширением `.perfetto`. Разверните процесс `com.klein.studentplanner` и главный поток. Покажите таймлайн с секцией `StudentPlanner.loadAssignments`. Сохраните `docs/homework-02/screenshots/cpu-after.png`.
-3. Аналогично откройте `before.cpu.perfetto-trace`. На главном потоке выберите `ProfileDemo.busyOnCreate`, чтобы были видны название и длительность около 450 мс. Сохраните `docs/homework-02/screenshots/cpu-before.png`.
-4. Импортируйте `after.heap.hprof` в **Past Recordings**. В **Analyze Memory Usage (Heap Dump)** отфильтруйте класс `com.klein.studentplanner.MainActivity`. Покажите строку с одним экземпляром. Сохраните `docs/homework-02/screenshots/heap-after.png`.
-5. Импортируйте `before.heap.hprof`, отфильтруйте тот же класс. Выберите уничтоженный экземпляр (`mDestroyed = true`) и откройте **References** в правой панели. Покажите число экземпляров и путь через `ProfileDemo.retained`. Если таблица и путь не помещаются на одном снимке, сохраните дополнительный `heap-before-references.png`. Основной снимок сохраните как `docs/homework-02/screenshots/heap-before.png`.
+| Снимок | Что подтверждает |
+|---|---|
+| [CPU до](../screenshots/cpu-before.jpg) | В **Events** видны четыре вызова `ProfileDemo.busyOnCreate`. У выделенного вызова полная длительность 450,02 мс, время на CPU 439,88 мс. В сумме Perfetto измерил 1 734,41 мс CPU на четырёх вызовах. |
+| [CPU после](../screenshots/cpu-after.jpg) | На главном потоке видна `StudentPlanner.loadAssignments` внутри `MainActivity.onCreate`. У выделенного вызова полная длительность 1,24 мс, время на CPU 987 мкс. По всей трассе Perfetto нашёл четыре таких секции и не нашёл `ProfileDemo.busyOnCreate`. |
+| [Куча до](../screenshots/heap-before.jpg) | В **Instance List** видны пять экземпляров Activity. Из них четыре отмечены предупреждением. В **References** видна цепочка через массив `elementData` списка и статическое поле `ProfileDemo.retained`. Проверка `mDestroyed` в HPROF подтверждает четыре уничтоженных экземпляра. |
+| [Куча после](../screenshots/heap-after.jpg) | В **Instance List** один экземпляр Activity, на видимой панели `0 Leaks`. Анализ HPROF подтвердил, что после четырёх пересозданий и GC уничтоженных экземпляров не осталось. |
 
-После сохранения снимков нужно сверить изображения с результатами, добавить их в локальный коммит и создать `hw2-v1`. [Импорт записей профайлера](https://developer.android.com/studio/profile) · [Просмотр heap dump](https://developer.android.com/studio/profile/capture-heap-dump).
+В строке `MainActivity` колонка **Total Count** показывает 6 до и 2 после. В обоих случаях **Instance List** включает отдельный объект `MainActivity.class`. Число экземпляров самой Activity составляет 5 до и 1 после. Вывод об освобождении относится к этому сценарию. [Импорт записей профайлера](https://developer.android.com/studio/profile) · [Просмотр дампов](https://developer.android.com/studio/profile/capture-heap-dump).
