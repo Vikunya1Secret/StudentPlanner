@@ -5,7 +5,7 @@
 ## Модули
 
 - `core` — модель Kotlin/JVM, JSON и файловое хранилище с очисткой по дедлайну.
-- `app` — приложение Android на Jetpack Compose и Material 3. Стартовый экран отображает состояние хранилища. Операции записи и чтения доступны в Logcat.
+- `app` — приложение Android на Jetpack Compose и Material 3. Редактор задания поддерживает дедлайн, приоритет, цветовую метку и отметку о выполнении. Операции хранилища доступны в Logcat.
 
 ## Сборка и запуск
 
@@ -14,11 +14,11 @@
 Из корня проекта в PowerShell:
 
 ```powershell
-.\gradlew.bat --no-daemon clean :core:build :app:assembleDebug :app:lintDebug
+.\gradlew.bat --no-daemon clean :core:build :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 .\gradlew.bat --no-daemon :app:connectedDebugAndroidTest
 ```
 
-В Linux и macOS используйте `./gradlew` с теми же аргументами. Отчёт JVM-тестов находится в `core/build/reports/tests/test/index.html`.
+В Linux и macOS используйте `./gradlew` с теми же аргументами. Отчёты JVM-тестов находятся в `core/build/reports/tests/test/index.html` и `app/build/reports/tests/testDebugUnitTest/index.html`.
 
 APK находится в `app/build/outputs/apk/debug/app-debug.apk`. Для запуска из Android Studio откройте корень проекта, выберите Gradle JDK 17 и конфигурацию `app`. Для инструментальных тестов подключите устройство или запустите эмулятор.
 
@@ -28,4 +28,5 @@ APK находится в `app/build/outputs/apk/debug/app-debug.apk`. Для з
 - [Модель, хранение и проверки ДЗ №1](docs/homework-01/README.md).
 - [Приложение и проверки ДЗ №2](docs/homework-02/README.md).
 - [Профилирование CPU и памяти](docs/homework-02/profiling/README.md).
+- [Редактор задания, палитра и проверки ДЗ №3](docs/homework-03/README.md).
 - [Контрольные версии](PROGRESS.md).
