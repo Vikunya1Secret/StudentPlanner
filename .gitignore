@@ -1,5 +1,7 @@
 # Local course notes (never publish)
 /course-materials/
+/personal-notes/
+/AGENTS.md
 # Local environment and build output
 .gradle/
 .kotlin/
