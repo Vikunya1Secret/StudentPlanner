@@ -45,7 +45,7 @@ Android Emulator 37.3.10, Pixel 7 с Android API 36 x86_64 и аппаратны
 
 ## Скриншоты Android Studio Profiler
 
-Владелец подключил существующие Android SDK и JDK 17 в Android Studio, подтвердил успешную синхронизацию Gradle и импортировал четыре исходные записи из `.stage0-tools/hw2-evidence` через **Past Recordings → Import recording**. Снимки сверены с результатами Perfetto и Shark.
+Синхронизация проекта в Android Studio проверена с JDK 17 и установленным Android SDK. Четыре записи импортированы через **Past Recordings → Import recording**. Снимки сверены с результатами Perfetto и Shark.
 
 | Снимок | Что подтверждает |
 |---|---|
