@@ -48,10 +48,11 @@ internal data class AssignmentDraft(
             )
         }
 
-        val Saver = listSaver<AssignmentDraft, Any>(
+        fun saver(initial: AssignmentDraft) = listSaver<AssignmentDraft, Any?>(
             save = {
                 listOf(
-                    it.id?.toString().orEmpty(), it.subject, it.description,
+                    it.subject.takeUnless { subject -> subject == initial.subject },
+                    it.description.takeUnless { description -> description == initial.description },
                     it.deadline != null, it.deadline?.toEpochMilli() ?: 0L,
                     it.isDone, it.importance.name, it.standardColor.rgb,
                     it.customColor != null, it.customColor?.hue ?: 0f,
@@ -60,15 +61,15 @@ internal data class AssignmentDraft(
             },
             restore = {
                 AssignmentDraft(
-                    id = AssignmentId.parse(it[0] as String),
-                    subject = it[1] as String,
-                    description = it[2] as String,
-                    deadline = if (it[3] as Boolean) Instant.ofEpochMilli(it[4] as Long) else null,
-                    isDone = it[5] as Boolean,
-                    importance = Importance.valueOf(it[6] as String),
-                    standardColor = AssignmentColor(it[7] as Int),
-                    customColor = if (it[8] as Boolean) PickerColor(it[9] as Float, it[10] as Float, it[11] as Float) else null,
-                    usesCustomColor = it[12] as Boolean,
+                    id = initial.id,
+                    subject = it[0] as String? ?: initial.subject,
+                    description = it[1] as String? ?: initial.description,
+                    deadline = if (it[2] as Boolean) Instant.ofEpochMilli(it[3] as Long) else null,
+                    isDone = it[4] as Boolean,
+                    importance = Importance.valueOf(it[5] as String),
+                    standardColor = AssignmentColor(it[6] as Int),
+                    customColor = if (it[7] as Boolean) PickerColor(it[8] as Float, it[9] as Float, it[10] as Float) else null,
+                    usesCustomColor = it[11] as Boolean,
                 )
             },
         )

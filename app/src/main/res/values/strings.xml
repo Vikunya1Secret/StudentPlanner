@@ -2,10 +2,22 @@
 <resources>
     <string name="app_name">StudentPlanner</string>
     <string name="storage_error">Не удалось открыть список заданий</string>
-    <string name="sample_assignment">Проверить список заданий на неделю</string>
-    <string name="sample_subject">Учебный план</string>
+    <string name="sample_assignment">Повторить.</string>
+    <string name="sample_subject">Алгоритмы</string>
+    <string name="sample_math_subject">Линейная алгебра</string>
+    <string name="sample_math_assignment">Решить задачи 4–6.\nПроверить найденный базис.</string>
+    <string name="sample_lab_subject">Экспериментальная физика</string>
+    <string name="sample_lab_assignment">Записать результаты измерений.\nОценить погрешность приборов.\nПостроить график зависимости.\nСравнить график с расчётом.\nСформулировать выводы.</string>
     <string name="editor_title">Редактирование задания</string>
-    <string name="editor_draft">Изменения остаются в черновике</string>
+    <string name="editor_create">Новое задание</string>
+    <string name="editor_required">Заполните поле</string>
+    <string name="editor_subject_limit">Максимум 160 символов</string>
+    <string name="editor_description_limit">Максимум 16 000 символов</string>
+    <string name="editor_unavailable">Задание недоступно</string>
+    <string name="editor_discard_title">Выйти без сохранения?</string>
+    <string name="editor_discard_message">Изменения в задании будут потеряны.</string>
+    <string name="editor_discard">Выйти</string>
+    <string name="editor_continue">Продолжить правку</string>
     <string name="editor_subject">Учебный предмет</string>
     <string name="editor_description">Описание задания</string>
     <string name="editor_deadline">Дедлайн</string>
@@ -32,6 +44,25 @@
     <string name="importance_low">Низкая</string>
     <string name="importance_normal">Обычная</string>
     <string name="importance_high">Высокая</string>
+    <string name="list_title">Мои задания</string>
+    <plurals name="list_count">
+        <item quantity="one">%d задание</item>
+        <item quantity="few">%d задания</item>
+        <item quantity="many">%d заданий</item>
+        <item quantity="other">%d задания</item>
+    </plurals>
+    <string name="list_empty">Заданий пока нет</string>
+    <string name="list_empty_hint">Нажмите «+», чтобы добавить первое задание.</string>
+    <string name="list_add">Добавить задание</string>
+    <string name="list_status_active">В работе</string>
+    <string name="list_status_done">Выполнено</string>
+    <string name="list_deadline">До %1$s</string>
+    <string name="list_importance">Важность: %1$s</string>
+    <string name="list_delete_title">Удалить задание?</string>
+    <string name="list_reveal_delete">Показать действие удаления</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_back">Назад</string>
+    <string name="action_delete">Удалить</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_confirm">Готово</string>
 </resources>

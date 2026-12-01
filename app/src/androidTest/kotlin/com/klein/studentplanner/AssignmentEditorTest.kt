@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +32,12 @@ import java.util.Locale
 @RunWith(AndroidJUnit4::class)
 class AssignmentEditorTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun openNewEditor() {
+        node("new-assignment").performClick()
+        node("editor").assertIsDisplayed()
+    }
 
     @Test
     @OptIn(ExperimentalMaterial3Api::class)
