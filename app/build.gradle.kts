@@ -16,7 +16,7 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "0.2.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.klein.studentplanner.PlannerTestRunner"
     }
 
     compileOptions {
@@ -54,6 +54,7 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.splashscreen)
     implementation(libs.logback.android)
+    implementation(libs.slf4j)
     debugImplementation(libs.compose.tooling)
 
     testImplementation(libs.junit)

@@ -48,10 +48,23 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
     @Throws(IOException::class)
     fun save(file: File) {
         items.removeExpired(clock.instant())
-        logger.info("save: started, count={}", items.size)
+        writeFile(file, items.values)
+    }
+
+    /** Atomically writes a new snapshot without changing the current in-memory collection. */
+    @Throws(IOException::class)
+    fun saveSnapshot(file: File, assignments: List<Assignment>): List<Assignment> {
+        val staged = assignments.associateByTo(linkedMapOf(), Assignment::uid)
+        staged.removeExpired(clock.instant())
+        writeFile(file, staged.values)
+        return Collections.unmodifiableList(ArrayList(staged.values))
+    }
+
+    private fun writeFile(file: File, snapshot: Collection<Assignment>) {
+        logger.info("save: started, count={}", snapshot.size)
         try {
             val json = JSONArray()
-            items.values.forEach { json.put(it.json) }
+            snapshot.forEach { json.put(it.json) }
             val target = file.toPath().toAbsolutePath()
             val directory = target.parent ?: throw IOException("Assignment file must have a parent directory")
             val temporary = Files.createTempFile(directory, ".student-planner-", ".tmp")
@@ -59,7 +72,7 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
                 Files.newBufferedWriter(temporary, Charsets.UTF_8).use { it.write(json.toString()) }
                 Files.move(temporary, target, ATOMIC_MOVE, REPLACE_EXISTING)
             }
-            logger.info("save: completed, count={}", items.size)
+            logger.info("save: completed, count={}", snapshot.size)
         } catch (failure: IOException) {
             logger.error("save: failed", failure)
             throw failure

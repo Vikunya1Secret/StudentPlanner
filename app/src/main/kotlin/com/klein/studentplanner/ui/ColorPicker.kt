@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klein.studentplanner.R
+import com.klein.studentplanner.presentation.PickerColor
 import kotlin.math.roundToInt
 
 private fun PickerColor.asColor(): Color = Color(toRgb() or 0xFF000000.toInt())

@@ -1,6 +1,7 @@
 package com.klein.studentplanner
 
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -85,7 +86,9 @@ class StorageIntegrationTest {
     @Test
     fun mainActivityHasExpectedResourcesAndRecreatesWithSameFile() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            val stored = File(context.filesDir, "assignments.json")
+            val stored = (context.applicationContext as PlannerTestApplication).fixture
+            val timeout = SystemClock.elapsedRealtime() + 5_000
+            while (!stored.isFile && SystemClock.elapsedRealtime() < timeout) SystemClock.sleep(10)
             scenario.onActivity { activity ->
                 assertEquals("StudentPlanner", activity.getString(R.string.app_name))
                 assertTrue(context.packageManager.getApplicationIcon(context.applicationInfo) is AdaptiveIconDrawable)

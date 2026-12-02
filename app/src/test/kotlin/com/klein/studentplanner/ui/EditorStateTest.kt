@@ -1,7 +1,10 @@
 package com.klein.studentplanner.ui
 
 import com.klein.studentplanner.model.Assignment
+import com.klein.studentplanner.model.AssignmentId
 import com.klein.studentplanner.model.Importance
+import com.klein.studentplanner.presentation.AssignmentDraft
+import com.klein.studentplanner.presentation.PickerColor
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.Duration
@@ -54,9 +57,9 @@ class EditorStateTest {
     fun draftAcceptsEmptyFieldsAndPreservesIdWhenValid() {
         val assignment = Assignment(text = "Проверить", subject = "Физика", importance = Importance.HIGH)
         val draft = AssignmentDraft.from(assignment)
-        assertEquals(assignment, draft.toAssignmentOrNull())
-        assertNull(draft.copy(description = " ").toAssignmentOrNull())
-        assertNull(draft.copy(subject = "").toAssignmentOrNull())
-        assertEquals(assignment.uid, draft.copy(isDone = true).toAssignmentOrNull()?.uid)
+        assertEquals(assignment, draft.toAssignmentOrNull(AssignmentId::generate))
+        assertNull(draft.copy(description = " ").toAssignmentOrNull(AssignmentId::generate))
+        assertNull(draft.copy(subject = "").toAssignmentOrNull(AssignmentId::generate))
+        assertEquals(assignment.uid, draft.copy(isDone = true).toAssignmentOrNull(AssignmentId::generate)?.uid)
     }
 }

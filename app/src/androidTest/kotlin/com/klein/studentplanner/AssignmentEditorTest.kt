@@ -35,6 +35,7 @@ class AssignmentEditorTest {
 
     @Before
     fun openNewEditor() {
+        compose.waitUntil(7_000) { node("new-assignment").isDisplayed() }
         node("new-assignment").performClick()
         node("editor").assertIsDisplayed()
     }

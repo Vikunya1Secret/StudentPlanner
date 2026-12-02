@@ -2,6 +2,7 @@ package com.klein.studentplanner.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -51,27 +53,33 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.klein.studentplanner.R
 import com.klein.studentplanner.model.Assignment
 import com.klein.studentplanner.model.AssignmentId
+import com.klein.studentplanner.presentation.AssignmentListState
+import com.klein.studentplanner.presentation.AssignmentOperation
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
 @Composable
 internal fun AssignmentListScreen(
-    assignments: List<Assignment>,
-    storageUnavailable: Boolean,
+    state: AssignmentListState,
     onCreate: () -> Unit,
     onOpen: (AssignmentId) -> Unit,
     onDelete: (AssignmentId) -> Unit,
+    onSetDone: (AssignmentId, Boolean) -> Unit,
+    onRetry: () -> Unit,
 ) {
+    val assignments = state.assignments
     var pendingDeletion by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = assignments.firstOrNull { it.uid.toString() == pendingDeletion }
     val addLabel = stringResource(R.string.list_add)
@@ -84,12 +92,14 @@ internal fun AssignmentListScreen(
             modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             containerColor = MaterialTheme.colorScheme.background,
-            topBar = { ListHeading(assignments.size) },
+            topBar = { ListHeading(assignments.size.takeIf { state.hasLoaded }) },
             floatingActionButton = {
-                FloatingActionButton(
-                    onClick = onCreate,
-                    modifier = Modifier.testTag("new-assignment").semantics { contentDescription = addLabel },
-                ) { Text("+", style = MaterialTheme.typography.headlineSmall) }
+                if (state.canChange) {
+                    FloatingActionButton(
+                        onClick = onCreate,
+                        modifier = Modifier.testTag("new-assignment").semantics { contentDescription = addLabel },
+                    ) { Text("+", style = MaterialTheme.typography.headlineSmall) }
+                }
             },
         ) { insets ->
             LazyColumn(
@@ -97,10 +107,25 @@ internal fun AssignmentListScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (storageUnavailable) item {
-                    Text(stringResource(R.string.storage_error), color = MaterialTheme.colorScheme.error)
+                val issue = state.issue
+                if (issue?.operation == AssignmentOperation.Load) item {
+                    Column(Modifier.testTag("load-error")) {
+                        Text(stringResource(R.string.storage_error), color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = onRetry, modifier = Modifier.testTag("retry-load")) {
+                            Text(stringResource(R.string.action_retry))
+                        }
+                    }
                 }
-                if (assignments.isEmpty()) item {
+                if (issue != null && issue.operation != AssignmentOperation.Load && issue.editor == null) item {
+                    Text(stringResource(R.string.list_write_error), color = MaterialTheme.colorScheme.error)
+                }
+                if (state.activeLoad != null || !state.hasLoaded && issue == null || state.pendingWrite != null) item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(20.dp))
+                        Text(stringResource(if (state.pendingWrite != null) R.string.saving else R.string.loading))
+                    }
+                }
+                if (state.hasLoaded && assignments.isEmpty()) item {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 24.dp).testTag("list-empty"),
                         verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -113,8 +138,10 @@ internal fun AssignmentListScreen(
                     AssignmentSwipeRow(
                         assignment = assignment,
                         zone = zone,
+                        enabled = state.canChange,
                         onOpen = { onOpen(assignment.uid) },
                         onDelete = { pendingDeletion = assignment.uid.toString() },
+                        onSetDone = { onSetDone(assignment.uid, !assignment.isDone) },
                     )
                 }
             }
@@ -145,7 +172,7 @@ internal fun AssignmentListScreen(
 }
 
 @Composable
-private fun ListHeading(count: Int) {
+private fun ListHeading(count: Int?) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -155,17 +182,26 @@ private fun ListHeading(count: Int) {
             stringResource(R.string.list_title), Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text(
-            pluralStringResource(R.plurals.list_count, count, count), Modifier.testTag("assignment-count"),
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-        )
+        if (count != null) {
+            Text(
+                pluralStringResource(R.plurals.list_count, count, count), Modifier.testTag("assignment-count"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+            )
+        }
     }
 }
 
 private enum class DeleteReveal { Closed, Open }
 
 @Composable
-private fun AssignmentSwipeRow(assignment: Assignment, zone: ZoneId, onOpen: () -> Unit, onDelete: () -> Unit) {
+private fun AssignmentSwipeRow(
+    assignment: Assignment,
+    zone: ZoneId,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onDelete: () -> Unit,
+    onSetDone: () -> Unit,
+) {
     val actionWidth = 94.dp
     val actionPixels = with(LocalDensity.current) { actionWidth.toPx() }
     val anchors = remember(actionPixels) {
@@ -189,6 +225,7 @@ private fun AssignmentSwipeRow(assignment: Assignment, zone: ZoneId, onOpen: () 
             .anchoredDraggable(
                 state = dragState,
                 orientation = Orientation.Horizontal,
+                enabled = enabled,
                 reverseDirection = false,
                 flingBehavior = AnchoredDraggableDefaults.flingBehavior(dragState),
             ),
@@ -197,15 +234,16 @@ private fun AssignmentSwipeRow(assignment: Assignment, zone: ZoneId, onOpen: () 
             if (!closed) {
                 TextButton(
                     onClick = onDelete,
+                    enabled = enabled,
                     modifier = Modifier.width(actionWidth).testTag("delete-" + assignment.uid),
                 ) { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.onErrorContainer) }
             }
         }
         AssignmentCard(
-            assignment, zone, onOpen,
+            assignment, zone, enabled, onOpen, onSetDone,
             Modifier.absoluteOffset { IntOffset((dragState.offset.takeUnless(Float::isNaN) ?: 0f).roundToInt(), 0) }
                 .semantics {
-                    if (closed) {
+                    if (closed && enabled) {
                         customActions = listOf(CustomAccessibilityAction(revealAction) {
                             scope.launch { dragState.animateTo(DeleteReveal.Open) }
                             true
@@ -217,10 +255,17 @@ private fun AssignmentSwipeRow(assignment: Assignment, zone: ZoneId, onOpen: () 
 }
 
 @Composable
-private fun AssignmentCard(assignment: Assignment, zone: ZoneId, onOpen: () -> Unit, modifier: Modifier) {
+private fun AssignmentCard(
+    assignment: Assignment,
+    zone: ZoneId,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onSetDone: () -> Unit,
+    modifier: Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        onClick = onOpen, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+        onClick = onOpen, enabled = enabled, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
         color = if (assignment.isDone) scheme.surfaceDim else scheme.surface,
         contentColor = if (assignment.isDone) scheme.onSurfaceVariant else scheme.onSurface,
         border = BorderStroke(1.dp, scheme.outlineVariant),
@@ -253,6 +298,10 @@ private fun AssignmentCard(assignment: Assignment, zone: ZoneId, onOpen: () -> U
                 )
                 Text(
                     stringResource(if (assignment.isDone) R.string.list_status_done else R.string.list_status_active),
+                    modifier = Modifier.testTag("done-" + assignment.uid)
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onSetDone),
+                    color = scheme.primary,
+                    textDecoration = TextDecoration.Underline,
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

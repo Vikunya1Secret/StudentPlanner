@@ -19,6 +19,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.klein.studentplanner.model.AssignmentId
 import com.klein.studentplanner.ui.PICKER_ENTER_MILLIS
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,9 @@ import java.io.File
 @RunWith(AndroidJUnit4::class)
 class AssignmentNavigationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun waitForAssignments() = waitForList()
 
     @Test
     fun createsValidAssignmentOnceAndEditsTheSameId() {
@@ -43,6 +47,7 @@ class AssignmentNavigationTest {
         compose.onNodeWithTag("description-required", useUnmergedTree = true).assertExists()
         fill("Дискретная математика", "Подготовить доказательство")
         node("assignment-save").performScrollTo().performTouchInput { doubleClick() }
+        waitForList()
         node("assignment-list").assertIsDisplayed()
         val id = idFor("Дискретная математика")
         compose.onAllNodesWithText("Дискретная математика").assertCountEquals(1)
@@ -55,6 +60,7 @@ class AssignmentNavigationTest {
         fill("Дискретная математика", "Проверить доказательство")
         node("importance-HIGH").performScrollTo().performClick()
         node("assignment-save").performScrollTo().performClick()
+        waitForList()
         assertEquals(id, idFor("Дискретная математика"))
         compose.onNodeWithText("Проверить доказательство").assertExists()
         compose.onNodeWithText("Подготовить доказательство").assertDoesNotExist()
@@ -86,6 +92,8 @@ class AssignmentNavigationTest {
         node("assignment-$middle").assertExists()
         node("delete-$middle").performClick()
         node("delete-confirm").performClick()
+        compose.waitUntil(7_000) { !node("assignment-$middle").isDisplayed() }
+        waitForList()
         node("assignment-$middle").assertDoesNotExist()
         node("delete-$short").assertDoesNotExist()
         node("delete-$long").assertDoesNotExist()
@@ -164,7 +172,12 @@ class AssignmentNavigationTest {
         node("new-assignment").performClick()
         fill(subject, description)
         node("assignment-save").performScrollTo().performClick()
+        waitForList()
         node("assignment-list").assertIsDisplayed()
+    }
+
+    private fun waitForList() {
+        compose.waitUntil(7_000) { node("new-assignment").isDisplayed() }
     }
 
     private fun fill(subject: String, description: String) {

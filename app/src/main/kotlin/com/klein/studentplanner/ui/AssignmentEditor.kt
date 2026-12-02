@@ -55,6 +55,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klein.studentplanner.R
 import com.klein.studentplanner.model.Importance
+import com.klein.studentplanner.presentation.AssignmentDraft
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -71,6 +72,8 @@ internal fun AssignmentEditor(
     onOpenPicker: () -> Unit,
     onSave: () -> Unit,
     onClose: () -> Unit,
+    saving: Boolean = false,
+    saveFailed: Boolean = false,
 ) {
     val editorScroll = rememberScrollState()
     val zone = ZoneId.systemDefault()
@@ -78,7 +81,9 @@ internal fun AssignmentEditor(
     var showErrors by rememberSaveable { mutableStateOf(false) }
 
     fun requestClose() {
-        if (isDirty) discardOpen = true else onClose()
+        if (!saving) {
+            if (isDirty) discardOpen = true else onClose()
+        }
     }
 
     BackHandler(enabled = isActive) { requestClose() }
@@ -101,6 +106,8 @@ internal fun AssignmentEditor(
                     if (draft.subject.isNotBlank() && draft.description.isNotBlank()) onSave()
                 },
                 showErrors = showErrors,
+                saving = saving,
+                saveFailed = saveFailed,
                 descriptionMaxLines = descriptionMaxLines,
                 modifier = Modifier.fillMaxSize().testTag("editor").verticalScroll(editorScroll),
             )
@@ -134,6 +141,8 @@ internal fun AssignmentEditScreen(
     onBack: () -> Unit,
     onSave: () -> Unit,
     showErrors: Boolean,
+    saving: Boolean,
+    saveFailed: Boolean,
     descriptionMaxLines: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -143,7 +152,13 @@ internal fun AssignmentEditScreen(
             modifier = Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            EditorHeading(isCreating = draft.id == null, onBack, onSave)
+            EditorHeading(isCreating = draft.id == null, onBack, onSave, saving)
+            if (saveFailed) {
+                Text(
+                    stringResource(R.string.save_error), Modifier.testTag("save-error"),
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             AssignmentFields(
                 subject = draft.subject,
                 description = draft.description,
@@ -193,7 +208,7 @@ internal fun AssignmentEditScreen(
 }
 
 @Composable
-private fun EditorHeading(isCreating: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
+private fun EditorHeading(isCreating: Boolean, onBack: () -> Unit, onSave: () -> Unit, saving: Boolean) {
     Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             PlannerBackButton(onBack)
@@ -201,8 +216,8 @@ private fun EditorHeading(isCreating: Boolean, onBack: () -> Unit, onSave: () ->
                 stringResource(R.string.app_name), Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
             )
-            Button(onClick = onSave, modifier = Modifier.testTag("assignment-save")) {
-                Text(stringResource(R.string.action_save))
+            Button(onClick = onSave, enabled = !saving, modifier = Modifier.testTag("assignment-save")) {
+                Text(stringResource(if (saving) R.string.saving else R.string.action_save))
             }
         }
         Text(

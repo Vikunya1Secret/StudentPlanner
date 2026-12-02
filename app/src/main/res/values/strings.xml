@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">StudentPlanner</string>
     <string name="storage_error">Не удалось открыть список заданий</string>
+    <string name="save_error">Не удалось сохранить задание. Повторите попытку.</string>
+    <string name="list_write_error">Не удалось обновить список. Повторите действие.</string>
+    <string name="loading">Загрузка заданий…</string>
+    <string name="saving">Сохранение…</string>
+    <string name="action_retry">Повторить загрузку</string>
     <string name="sample_assignment">Повторить.</string>
     <string name="sample_subject">Алгоритмы</string>
     <string name="sample_math_subject">Линейная алгебра</string>

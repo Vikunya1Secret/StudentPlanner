@@ -1,6 +1,5 @@
-package com.klein.studentplanner.ui
+package com.klein.studentplanner.presentation
 
-import androidx.compose.runtime.saveable.listSaver
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -26,11 +25,6 @@ internal data class PickerColor(val hue: Float, val saturation: Float, val brigh
     }
 
     companion object {
-        val Saver = listSaver<PickerColor, Float>(
-            save = { listOf(it.hue, it.saturation, it.brightness) },
-            restore = { PickerColor(it[0], it[1], it[2]) },
-        )
-
         fun fromRgb(rgb: Int): PickerColor {
             val red = (rgb shr 16 and 255) / 255f
             val green = (rgb shr 8 and 255) / 255f

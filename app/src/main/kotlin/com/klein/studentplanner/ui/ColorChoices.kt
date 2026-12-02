@@ -31,6 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.klein.studentplanner.R
 import com.klein.studentplanner.model.AssignmentColor
+import com.klein.studentplanner.presentation.PickerColor
+import com.klein.studentplanner.presentation.standardColors
 
 private val colorLabels = listOf(
     R.string.color_white, R.string.color_mint, R.string.color_blue, R.string.color_amber, R.string.color_pink,
