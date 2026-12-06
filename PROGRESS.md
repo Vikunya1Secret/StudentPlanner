@@ -1,8 +1,6 @@
 # Контрольные версии StudentPlanner
 
-| ДЗ | Опубликованная версия | Локальная редакционная версия | Проверки |
-|---|---|---|---|
-| 1 | [hw1-v1](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw1-v1) | `hw1-v2` | 24 JVM-теста. [Отчёт](docs/homework-01/README.md). |
-| 2 | [hw2-v1](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw2-v1) | `hw2-v2` | 24 JVM-теста, 3 инструментальных теста и Lint без ошибок. [Отчёт](docs/homework-02/README.md) и [профилирование](docs/homework-02/profiling/README.md). |
-
-Редакционные версии сохраняют реализацию и материалы проверок соответствующих `v1`. Опубликованные версии сверены по хешам файлов. Удалённая `main` указывает на `hw2-v1`.
+| ДЗ | Контрольная версия | Проверки |
+|---|---|---|
+| 1 | [hw1-v3](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw1-v3) | 24 JVM-теста. [Отчёт](docs/homework-01/README.md) |
+| 2 | [hw2-v3](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw2-v3) | 24 JVM-теста, 3 инструментальных теста и Lint без ошибок. [Отчёт](docs/homework-02/README.md) и [профилирование](docs/homework-02/profiling/README.md) |
