@@ -139,7 +139,7 @@ internal fun PlannerNavigation(state: () -> AssignmentListState, onAction: (Assi
                     isDirty = draft != initialDraft,
                     isActive = currentEntry == entry,
                     saving = saving,
-                    saveFailed = snapshot.issue?.editor == entry.id,
+                    saveFailure = snapshot.issue?.takeIf { it.editor == entry.id }?.failure,
                     onDraftChange = { if (!saving) draft = it },
                     onOpenPicker = {
                         if (navController.canAct(entry) && !saving) {

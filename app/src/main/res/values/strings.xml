@@ -5,6 +5,10 @@
     <string name="save_error">Не удалось сохранить задание. Повторите попытку.</string>
     <string name="list_write_error">Не удалось обновить список. Повторите действие.</string>
     <string name="loading">Загрузка заданий…</string>
+    <string name="remote_loading">Проверка синхронизации…</string>
+    <string name="remote_load_error">Не удалось обновить данные с сервера. Показаны данные с устройства.</string>
+    <string name="remote_write_error">Изменения сохранены на устройстве. Не удалось синхронизировать данные.</string>
+    <string name="deadline_expired">Срок уже истёк. Выберите более позднюю дату или уберите дедлайн.</string>
     <string name="saving">Сохранение…</string>
     <string name="action_retry">Повторить загрузку</string>
     <string name="sample_assignment">Повторить.</string>

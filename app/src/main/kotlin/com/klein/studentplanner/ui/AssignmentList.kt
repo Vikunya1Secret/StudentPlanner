@@ -92,7 +92,7 @@ internal fun AssignmentListScreen(
             modifier = Modifier.widthIn(max = 740.dp).fillMaxSize(),
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             containerColor = MaterialTheme.colorScheme.background,
-            topBar = { ListHeading(assignments.size.takeIf { state.hasLoaded }) },
+            topBar = { ListHeading(assignments.size.takeIf { state.hasLoaded }, state.activeRefresh != null) },
             floatingActionButton = {
                 if (state.canChange) {
                     FloatingActionButton(
@@ -172,7 +172,7 @@ internal fun AssignmentListScreen(
 }
 
 @Composable
-private fun ListHeading(count: Int?) {
+private fun ListHeading(count: Int?, refreshing: Boolean) {
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -186,6 +186,12 @@ private fun ListHeading(count: Int?) {
             Text(
                 pluralStringResource(R.plurals.list_count, count, count), Modifier.testTag("assignment-count"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (refreshing) {
+            Text(
+                stringResource(R.string.remote_loading), Modifier.testTag("remote-loading"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
             )
         }
     }

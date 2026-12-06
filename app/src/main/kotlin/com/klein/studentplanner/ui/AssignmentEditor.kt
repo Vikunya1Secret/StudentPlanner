@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.klein.studentplanner.R
 import com.klein.studentplanner.model.Importance
 import com.klein.studentplanner.presentation.AssignmentDraft
+import com.klein.studentplanner.presentation.AssignmentFailure
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -73,7 +74,7 @@ internal fun AssignmentEditor(
     onSave: () -> Unit,
     onClose: () -> Unit,
     saving: Boolean = false,
-    saveFailed: Boolean = false,
+    saveFailure: AssignmentFailure? = null,
 ) {
     val editorScroll = rememberScrollState()
     val zone = ZoneId.systemDefault()
@@ -107,7 +108,7 @@ internal fun AssignmentEditor(
                 },
                 showErrors = showErrors,
                 saving = saving,
-                saveFailed = saveFailed,
+                saveFailure = saveFailure,
                 descriptionMaxLines = descriptionMaxLines,
                 modifier = Modifier.fillMaxSize().testTag("editor").verticalScroll(editorScroll),
             )
@@ -142,7 +143,7 @@ internal fun AssignmentEditScreen(
     onSave: () -> Unit,
     showErrors: Boolean,
     saving: Boolean,
-    saveFailed: Boolean,
+    saveFailure: AssignmentFailure?,
     descriptionMaxLines: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -153,9 +154,11 @@ internal fun AssignmentEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             EditorHeading(isCreating = draft.id == null, onBack, onSave, saving)
-            if (saveFailed) {
+            if (saveFailure != null) {
+                val expired = saveFailure == AssignmentFailure.ExpiredDeadline
                 Text(
-                    stringResource(R.string.save_error), Modifier.testTag("save-error"),
+                    stringResource(if (expired) R.string.deadline_expired else R.string.save_error),
+                    Modifier.testTag(if (expired) "deadline-error" else "save-error"),
                     color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium,
                 )
             }

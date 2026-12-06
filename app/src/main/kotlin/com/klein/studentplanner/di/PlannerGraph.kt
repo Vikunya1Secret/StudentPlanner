@@ -1,12 +1,13 @@
 package com.klein.studentplanner.di
 
 import android.content.res.Resources
-import android.os.Handler
-import android.os.Looper
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.klein.studentplanner.R
-import com.klein.studentplanner.data.FileAssignmentService
+import com.klein.studentplanner.data.CachedAssignmentRepository
+import com.klein.studentplanner.data.FakeAssignmentRemoteDataSource
+import com.klein.studentplanner.data.FileAssignmentLocalDataSource
+import com.klein.studentplanner.data.RemoteOperation
 import com.klein.studentplanner.model.Assignment
 import com.klein.studentplanner.model.AssignmentColor
 import com.klein.studentplanner.model.AssignmentId
@@ -19,17 +20,13 @@ import java.io.File
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.concurrent.Executor
-import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
 
 /** Process-level composition root. The Activity receives only its ViewModel factory. */
 internal class PlannerGraph(file: File, resources: Resources) {
     private val clock = Clock.systemUTC()
-    private val io = Executors.newSingleThreadExecutor { Thread(it, "planner-file-io") }
-    private val main = Handler(Looper.getMainLooper())
-    private val owner = Executor { command -> main.post(command) }
     private val storage = FileStorage(clock)
-    private val service = FileAssignmentService(storage, file, io) {
+    private val local = FileAssignmentLocalDataSource(storage, file, Dispatchers.IO) {
         val zone = ZoneId.systemDefault()
         val deadline = deadlineAtEndOf(LocalDate.now(clock.withZone(zone)).plusDays(2), zone)
         listOf(
@@ -54,8 +51,14 @@ internal class PlannerGraph(file: File, resources: Resources) {
             ),
         )
     }
-
     val viewModelFactory = viewModelFactory {
-        initializer { AssignmentViewModel(AssignmentStore(service, owner, AssignmentId::generate)) }
+        initializer {
+            val remote = FakeAssignmentRemoteDataSource(
+                latencyMillis = 2_500,
+                shouldFail = { it.operation == RemoteOperation.Upsert && (it.attempt - 1) % 4 == 0 },
+            )
+            val repository = CachedAssignmentRepository(local, remote)
+            AssignmentViewModel(AssignmentStore(repository, AssignmentId::generate, clock))
+        }
     }
 }

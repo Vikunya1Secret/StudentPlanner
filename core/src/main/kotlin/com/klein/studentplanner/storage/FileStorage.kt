@@ -17,6 +17,8 @@ import java.time.Clock
 import java.time.Instant
 import java.util.Collections
 
+class ExpiredAssignmentException : IOException("Assignment deadline has passed")
+
 /** In-memory assignments with explicit file persistence. Use from one thread at a time. */
 class FileStorage(private val clock: Clock = Clock.systemUTC()) {
     private var items = linkedMapOf<AssignmentId, Assignment>()
@@ -53,14 +55,23 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
 
     /** Atomically writes a new snapshot without changing the current in-memory collection. */
     @Throws(IOException::class)
-    fun saveSnapshot(file: File, assignments: List<Assignment>): List<Assignment> {
+    fun saveSnapshot(
+        file: File,
+        assignments: List<Assignment>,
+        requiredId: AssignmentId? = null,
+    ): List<Assignment> {
         val staged = assignments.associateByTo(linkedMapOf(), Assignment::uid)
-        staged.removeExpired(clock.instant())
-        writeFile(file, staged.values)
+        val requiredDeadline = requiredId?.let { staged.getValue(it).deadline }
+        val now = clock.instant()
+        if (requiredDeadline != null && requiredDeadline <= now) throw ExpiredAssignmentException()
+        staged.removeExpired(now)
+        writeFile(file, staged.values) {
+            if (requiredDeadline != null && requiredDeadline <= clock.instant()) throw ExpiredAssignmentException()
+        }
         return Collections.unmodifiableList(ArrayList(staged.values))
     }
 
-    private fun writeFile(file: File, snapshot: Collection<Assignment>) {
+    private fun writeFile(file: File, snapshot: Collection<Assignment>, beforeReplace: () -> Unit = {}) {
         logger.info("save: started, count={}", snapshot.size)
         try {
             val json = JSONArray()
@@ -70,6 +81,7 @@ class FileStorage(private val clock: Clock = Clock.systemUTC()) {
             val temporary = Files.createTempFile(directory, ".student-planner-", ".tmp")
             Closeable { Files.deleteIfExists(temporary) }.use {
                 Files.newBufferedWriter(temporary, Charsets.UTF_8).use { it.write(json.toString()) }
+                beforeReplace()
                 Files.move(temporary, target, ATOMIC_MOVE, REPLACE_EXISTING)
             }
             logger.info("save: completed, count={}", snapshot.size)

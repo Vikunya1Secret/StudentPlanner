@@ -1,84 +1,114 @@
 package com.klein.studentplanner.architecture
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.klein.studentplanner.data.*
 import com.klein.studentplanner.model.Assignment
 import com.klein.studentplanner.model.AssignmentId
 import com.klein.studentplanner.model.Importance
 import com.klein.studentplanner.presentation.*
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.test.*
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.Executor
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AssignmentStoreTest {
-    private val service = ControlledAssignmentService()
+    private val dispatcher = StandardTestDispatcher()
+    private val repository = ControlledRepository()
     private val generatedId = AssignmentId.generate()
-    private val store = AssignmentStore(service, Executor(Runnable::run)) { generatedId }
+    private val now = Instant.parse("2026-12-06T12:00:00Z")
+    private val store = AssignmentStore(repository, { generatedId }, Clock.fixed(now, ZoneOffset.UTC))
+    private val state get() = store.state.value
+
+    @Before fun setMain() = Dispatchers.setMain(dispatcher)
+    @After fun resetMain() = Dispatchers.resetMain()
 
     @Test
-    fun initialStateLoadsOnceThroughLifecycleOwnerAndHandlesFailureAndRetry() {
-        assertEquals(AssignmentListState(), store.state)
-        val viewModel = AssignmentViewModel(store)
-        assertEquals(1L, viewModel.state.activeLoad)
-        repeat(2) { assertFalse(viewModel.state.hasLoaded) }
-        assertEquals(listOf(1L), service.loads.keys.toList())
-        service.failLoad(1)
-        assertFalse(store.state.hasLoaded)
-        assertNull(store.state.activeLoad)
-        assertEquals(AssignmentIssue(AssignmentOperation.Load), store.state.issue)
-        viewModel.dispatch(AssignmentAction.Load)
-        assertEquals(2L, store.state.activeLoad)
-        assertNull(store.state.issue)
-        service.completeLoad(2, emptyList())
-        assertTrue(store.state.hasLoaded)
-        assertEquals(2L, store.state.requestId)
-        assertNull(store.state.activeLoad)
+    fun initialStateLoadsOnceThroughLifecycleOwnerAndHandlesFailureAndRetry() = runTest(dispatcher) {
+        assertEquals(AssignmentListState(), state)
+        val owner = ViewModelStore()
+        try {
+            val model = provider(owner)[AssignmentViewModel::class]
+            runCurrent()
+            assertEquals(1L, model.state.value.activeLoad)
+            assertSame(model, provider(owner)[AssignmentViewModel::class])
+            assertEquals(1, repository.loads.size)
+            repository.failLoad(1)
+            runCurrent()
+            assertFalse(state.hasLoaded)
+            assertEquals(AssignmentIssue(AssignmentOperation.Load), state.issue)
+            model.dispatch(AssignmentAction.Load)
+            runCurrent()
+            assertEquals(2L, state.activeLoad)
+            assertNull(state.issue)
+            repository.completeLoad(2, emptyList())
+            runCurrent()
+            assertTrue(state.hasLoaded)
+            assertNull(state.activeLoad)
+        } finally { owner.clear() }
     }
 
     @Test
-    fun createsValidAssignmentAndReplacesTheSameIdOnEditOnlyAfterCommit() {
+    fun createsValidAssignmentAndReplacesTheSameIdOnEditOnlyAfterCommit() = runTest(dispatcher) {
         load()
-        val initial = requireNotNull(store.state.draftFor(null))
+        val initial = requireNotNull(state.draftFor(null))
         assertEquals(AssignmentDraft(), initial)
-        assertNull(store.state.draftFor(""))
-        assertNull(store.state.draftFor("invalid"))
+        assertNull(state.draftFor(""))
+        assertNull(state.draftFor("invalid"))
         val missing = AssignmentId.generate()
-        assertNull(store.state.draftFor(missing.toString()))
-        store.dispatch(AssignmentAction.SaveDraft("editor", initial.copy(subject = " ")))
-        assertEquals(AssignmentIssue(AssignmentOperation.Save, "editor"), store.state.issue)
-        assertTrue(service.writes.isEmpty())
+        assertNull(state.draftFor(missing.toString()))
+        send(AssignmentAction.SaveDraft("editor", initial.copy(subject = " ")))
+        assertEquals(AssignmentIssue(AssignmentOperation.Save, "editor"), state.issue)
+        assertTrue(repository.writes.isEmpty())
 
         val submit = AssignmentAction.SaveDraft("editor", initial.copy(subject = "Математика", description = "Решить пример"))
         store.dispatch(submit)
-        store.dispatch(submit)
-        assertEquals(listOf(2L), service.writes.keys.toList())
-        assertTrue(store.state.assignments.isEmpty())
-        assertEquals(generatedId, service.writes.getValue(2).snapshot.single().uid)
-        service.completeWrite(2)
-        assertEquals(SaveReceipt(2, "editor"), store.state.saveReceipt)
-        store.dispatch(submit)
-        assertTrue(service.writes.isEmpty())
-        store.dispatch(AssignmentAction.ConsumeSave(SaveReceipt(2, "wrong editor")))
-        assertNotNull(store.state.saveReceipt)
-        store.dispatch(AssignmentAction.ConsumeSave(SaveReceipt(2, "editor")))
-        assertNull(store.state.saveReceipt)
+        send(submit)
+        assertEquals(1, repository.writes.size)
+        assertTrue(state.assignments.isEmpty())
+        val created = (repository.writes.single().change as AssignmentChange.Save).assignment
+        assertEquals(generatedId, created.uid)
+        commit(1, listOf(created))
+        assertEquals(SaveReceipt(2, "editor"), state.saveReceipt)
+        send(submit)
+        assertEquals(1, repository.writes.size)
+        send(AssignmentAction.ConsumeSave(SaveReceipt(2, "wrong editor")))
+        assertNotNull(state.saveReceipt)
+        send(AssignmentAction.ConsumeSave(SaveReceipt(2, "editor")))
+        assertNull(state.saveReceipt)
 
-        val editor = requireNotNull(store.state.draftFor(generatedId.toString()))
-        store.dispatch(AssignmentAction.SaveDraft("edit", editor.copy(id = missing)))
-        assertTrue(service.writes.isEmpty())
-        store.dispatch(AssignmentAction.SaveDraft("edit", editor.copy(description = "Проверить решение", isDone = true)))
-        assertEquals("Решить пример", store.state.assignments.single().text)
-        service.completeWrite(3)
-        assertEquals(generatedId, store.state.assignments.single().uid)
-        assertEquals("Проверить решение", store.state.assignments.single().text)
-        assertTrue(store.state.assignments.single().isDone)
+        val editor = requireNotNull(state.draftFor(generatedId.toString()))
+        send(AssignmentAction.SaveDraft("edit", editor.copy(id = missing)))
+        assertEquals(1, repository.writes.size)
+        send(AssignmentAction.SaveDraft("edit", editor.copy(description = "Проверить решение", isDone = true)))
+        assertEquals("Решить пример", state.assignments.single().text)
+        val edited = (repository.writes.last().change as AssignmentChange.Save).assignment
+        commit(2, listOf(edited))
+        assertEquals(generatedId, state.assignments.single().uid)
+        assertEquals("Проверить решение", state.assignments.single().text)
+        assertTrue(state.assignments.single().isDone)
     }
 
     @Test
-    fun deleteAndCompletionUseOneWriteAtATimeAndPreserveEarlierSnapshots() {
+    fun deleteAndCompletionUseOneWriteAtATimeAndPreserveEarlierSnapshots() = runTest(dispatcher) {
         val first = assignment("Оставить")
         val second = assignment("Удалить")
         val incoming = mutableListOf(first, second)
         load(incoming)
-        val previous = store.state
+        val previous = state
         incoming.clear()
         assertEquals(listOf(first, second), previous.assignments)
         assertThrows(UnsupportedOperationException::class.java) {
@@ -86,159 +116,233 @@ class AssignmentStoreTest {
         }
         store.dispatch(AssignmentAction.SetDone(first.uid, true))
         store.dispatch(AssignmentAction.Delete(second.uid))
-        store.dispatch(AssignmentAction.Load)
-        assertEquals(AssignmentOperation.Completion, store.state.pendingWrite?.operation)
-        assertEquals(listOf(2L), service.writes.keys.toList())
-        assertTrue(service.loads.isEmpty())
-        service.completeWrite(2)
-        assertTrue(store.state.assignments.first().isDone)
-        store.dispatch(AssignmentAction.Delete(second.uid))
-        service.completeWrite(3)
-        assertEquals(listOf(first.copy(isDone = true)), store.state.assignments)
+        send(AssignmentAction.Load)
+        assertEquals(AssignmentOperation.Completion, state.pendingWrite?.operation)
+        assertEquals(AssignmentChange.SetDone(first.uid, true), repository.writes.single().change)
+        assertEquals(1, repository.loads.size)
+        val done = first.copy(isDone = true)
+        commit(1, listOf(done, second))
+        assertTrue(state.assignments.first().isDone)
+        send(AssignmentAction.Delete(second.uid))
+        assertEquals(AssignmentChange.Delete(second.uid), repository.writes.last().change)
+        commit(2, listOf(done))
+        assertEquals(listOf(done), state.assignments)
         assertEquals(listOf(first, second), previous.assignments)
     }
 
     @Test
-    fun failedSaveKeepsCommittedDataAndProducesNoNavigationReceipt() {
+    fun failedSaveKeepsCommittedDataAndProducesNoNavigationReceipt() = runTest(dispatcher) {
         val saved = assignment("Исходный текст")
         load(listOf(saved))
-        val draft = requireNotNull(store.state.draftFor(saved.uid.toString())).copy(description = "Черновик")
+        val draft = requireNotNull(state.draftFor(saved.uid.toString())).copy(description = "Черновик")
         val save = AssignmentAction.SaveDraft("editor", draft)
-        store.dispatch(save)
-        service.failWrite(2)
-        assertEquals(listOf(saved), store.state.assignments)
-        assertNull(store.state.pendingWrite)
-        assertNull(store.state.saveReceipt)
-        assertEquals(AssignmentIssue(AssignmentOperation.Save, "editor"), store.state.issue)
-        store.dispatch(save)
-        service.completeWrite(3)
-        assertEquals("Черновик", store.state.assignments.single().text)
-        assertNull(store.state.issue)
-        assertEquals(SaveReceipt(3, "editor"), store.state.saveReceipt)
+        send(save)
+        repository.writes.single().persisted.completeExceptionally(IOException("fixture failure"))
+        runCurrent()
+        assertEquals(listOf(saved), state.assignments)
+        assertNull(state.pendingWrite)
+        assertNull(state.saveReceipt)
+        assertEquals(AssignmentIssue(AssignmentOperation.Save, "editor"), state.issue)
+        assertNull(withTimeoutOrNull(1) { store.events.first() })
+        send(save)
+        commit(2, listOf(saved.copy(text = "Черновик")))
+        assertEquals("Черновик", state.assignments.single().text)
+        assertNull(state.issue)
+        assertEquals(SaveReceipt(3, "editor"), state.saveReceipt)
     }
 
     @Test
-    fun confirmedHsvIsPreservedWhenAssignmentIsReopenedInSession() {
+    fun confirmedHsvIsPreservedWhenAssignmentIsReopenedInSession() = runTest(dispatcher) {
         load()
         val custom = PickerColor(285f, .8f, 0f)
-        store.dispatch(AssignmentAction.SaveDraft("editor", AssignmentDraft(
+        send(AssignmentAction.SaveDraft("editor", AssignmentDraft(
             subject = "Графика", description = "Подготовить палитру", customColor = custom, usesCustomColor = true,
         )))
-        service.completeWrite(2)
-        val selected = requireNotNull(store.state.draftFor(generatedId.toString()))
+        commit(1, listOf((repository.writes.last().change as AssignmentChange.Save).assignment))
+        val selected = requireNotNull(state.draftFor(generatedId.toString()))
         assertEquals(custom, selected.customColor)
         assertTrue(selected.usesCustomColor)
         assertEquals(0, selected.color.rgb)
-        store.dispatch(AssignmentAction.ConsumeSave(SaveReceipt(2, "editor")))
-        store.dispatch(AssignmentAction.SaveDraft("editor", selected.copy(usesCustomColor = false)))
-        service.completeWrite(3)
-        val reopened = requireNotNull(store.state.draftFor(generatedId.toString()))
+        send(AssignmentAction.ConsumeSave(SaveReceipt(2, "editor")))
+        send(AssignmentAction.SaveDraft("editor", selected.copy(usesCustomColor = false)))
+        commit(2, listOf((repository.writes.last().change as AssignmentChange.Save).assignment))
+        val reopened = requireNotNull(state.draftFor(generatedId.toString()))
         assertEquals(custom, reopened.customColor)
         assertFalse(reopened.usesCustomColor)
         assertEquals(0xFFFFFF, reopened.color.rgb)
     }
 
     @Test
-    fun secondLoadWinsAndLateAUnableToRestoreDeletedAssignments() {
+    fun secondLoadWinsAndLateAUnableToRestoreDeletedAssignments() = runTest(dispatcher) {
+        store.startIn(backgroundScope)
         val current = assignment("current B")
         val stale = assignment("stale A")
         store.dispatch(AssignmentAction.Load)
-        store.dispatch(AssignmentAction.Load)
-        assertEquals(listOf(1L, 2L), service.loads.keys.toList())
-        service.completeLoad(2, listOf(current))
-        val afterB = store.state
+        send(AssignmentAction.Load)
+        assertEquals(2, repository.loads.size)
+        repository.completeLoad(2, listOf(current))
+        runCurrent()
+        val afterB = state
         assertEquals(listOf(current), afterB.assignments)
-        service.completeLoad(1, listOf(stale))
-        assertSame(afterB, store.state)
-        println("B(2) -> " + afterB.assignments.map(Assignment::text) + "; late A(1) -> " + store.state.assignments.map(Assignment::text))
+        repository.completeLoad(1, listOf(stale))
+        runCurrent()
+        assertSame(afterB, state)
+        println("B(2) -> " + afterB.assignments.map(Assignment::text) + "; late A(1) -> " + state.assignments.map(Assignment::text))
 
         store.dispatch(AssignmentAction.Load)
-        store.dispatch(AssignmentAction.Load)
-        service.completeLoad(4, listOf(current))
-        store.dispatch(AssignmentAction.Delete(current.uid))
-        service.completeWrite(5)
-        service.completeLoad(3, listOf(current, stale))
-        assertTrue(store.state.assignments.isEmpty())
-        assertNull(store.state.activeLoad)
-        assertNull(store.state.issue)
+        send(AssignmentAction.Load)
+        repository.completeLoad(4, listOf(current))
+        runCurrent()
+        send(AssignmentAction.Delete(current.uid))
+        commit(1, emptyList(), revision = 5)
+        repository.completeLoad(3, listOf(current, stale))
+        repository.observed.value = AssignmentSnapshot(4, listOf(current))
+        runCurrent()
+        assertTrue(state.assignments.isEmpty())
+        assertNull(state.activeLoad)
+        assertNull(state.issue)
+        assertEquals(5L, state.localRevision)
     }
 
     @Test
-    fun staleFailureCannotStopCurrentLoadOrOverrideItsSuccess() {
-        val current = assignment("Актуально")
+    fun staleFailureCannotStopCurrentLoadOrOverrideItsSuccess() = runTest(dispatcher) {
+        store.startIn(backgroundScope)
         store.dispatch(AssignmentAction.Load)
+        send(AssignmentAction.Load)
+        val waiting = state
+        repository.failLoad(1)
+        runCurrent()
+        assertSame(waiting, state)
+        assertEquals(2L, state.activeLoad)
+        repository.completeLoad(2, listOf(assignment("Актуально")))
+        runCurrent()
         store.dispatch(AssignmentAction.Load)
-        val waiting = store.state
-        service.failLoad(1)
-        assertSame(waiting, store.state)
-        assertEquals(2L, store.state.activeLoad)
-        service.completeLoad(2, listOf(current))
-        store.dispatch(AssignmentAction.Load)
-        store.dispatch(AssignmentAction.Load)
-        service.completeLoad(4, listOf(current))
-        val loaded = store.state
-        service.failLoad(3)
-        assertSame(loaded, store.state)
-        assertNull(store.state.issue)
+        send(AssignmentAction.Load)
+        repository.completeLoad(4, emptyList())
+        runCurrent()
+        val loaded = state
+        repository.failLoad(3)
+        runCurrent()
+        assertSame(loaded, state)
+        assertNull(state.issue)
     }
 
     @Test
-    fun queuedCommandsAndReentrantResultsDrainInOneOwnerTaskInFifoOrder() {
-        val tasks = ArrayDeque<Runnable>()
-        val events = mutableListOf<Long>()
-        val immediate = object : AssignmentService {
-            override fun load(id: Long, respond: (AssignmentAction.LoadResult) -> Unit) {
-                events += id
-                respond(AssignmentAction.Loaded(id, listOf(assignment("load $id"))))
-            }
-
-            override fun write(id: Long, assignments: List<Assignment>, respond: (AssignmentAction.WriteResult) -> Unit) {
-                error("Unexpected write")
-            }
-        }
-        val queued = AssignmentStore(immediate, Executor { tasks.addLast(it) }) { generatedId }
-        queued.dispatch(AssignmentAction.Load)
-        queued.dispatch(AssignmentAction.Load)
-        assertEquals(1, tasks.size)
-        assertEquals(AssignmentListState(), queued.state)
-        tasks.removeFirst().run()
-        assertTrue(tasks.isEmpty())
-        assertEquals(listOf(1L, 2L), events)
-        assertEquals("load 2", queued.state.assignments.single().text)
-        assertNull(queued.state.activeLoad)
-    }
-
-    private fun load(assignments: List<Assignment> = emptyList()) {
+    fun queuedCommandsAndImmediateResultsAreProcessedInFifoOrder() = runTest(dispatcher) {
+        repository.immediate = true
+        store.startIn(backgroundScope)
         store.dispatch(AssignmentAction.Load)
-        service.completeLoad(1, assignments)
+        store.dispatch(AssignmentAction.Load)
+        assertEquals(AssignmentListState(), state)
+        runCurrent()
+        assertEquals(2, repository.loads.size)
+        assertEquals("load 2", state.assignments.single().text)
+        assertNull(state.activeLoad)
     }
 
-    private fun assignment(text: String): Assignment =
-        Assignment(text = text, subject = "Физика", importance = Importance.NORMAL)
+    @Test
+    fun pendingSyncDoesNotBlockActionsAndOfflineNoticeHasOneConsumerAcrossSubscriptions() = runTest(dispatcher) {
+        load()
+        send(AssignmentAction.SaveDraft("editor", AssignmentDraft(subject = "Алгебра", description = "Проверить")))
+        val created = (repository.writes.single().change as AssignmentChange.Save).assignment
+        commit(1, listOf(created), sync = null)
+        assertNotNull(state.saveReceipt)
+        assertNull(state.pendingWrite)
+        send(AssignmentAction.Delete(created.uid))
+        commit(2, emptyList())
+        repository.writes.first().synchronized.complete(false)
+        runCurrent()
+        assertTrue(state.assignments.isEmpty())
+        assertNull(state.issue)
+        assertEquals(AssignmentEvent.ChangesNotSynchronized, store.events.first())
+        assertNull(withTimeoutOrNull(1) { store.events.first() })
+        println("network notice buffered without collector, received once, later subscription empty")
+    }
+
+    @Test
+    fun clearingViewModelCancelsPendingChildrenWithoutAnOfflineNotice() = runTest(dispatcher) {
+        val owner = ViewModelStore()
+        provider(owner)[AssignmentViewModel::class]
+        runCurrent()
+        owner.clear()
+        runCurrent()
+        assertEquals(1, repository.cancelledLoads)
+        assertNull(state.issue)
+        assertEquals(emptyList<AssignmentEvent>(), store.events.toList())
+    }
+
+    @Test
+    fun expiredDraftUsesInjectedClockAndNeverStartsWriting() = runTest(dispatcher) {
+        load()
+        val draft = AssignmentDraft(subject = "Физика", description = "Проверить", deadline = now)
+        send(AssignmentAction.SaveDraft("editor", draft))
+        assertEquals(AssignmentIssue(AssignmentOperation.Save, "editor", AssignmentFailure.ExpiredDeadline), state.issue)
+        assertTrue(repository.writes.isEmpty())
+        assertNull(state.saveReceipt)
+    }
+
+    private fun provider(owner: ViewModelStore) =
+        ViewModelProvider.create(owner, viewModelFactory { initializer { AssignmentViewModel(store) } })
+
+    private fun TestScope.load(items: List<Assignment> = emptyList()) {
+        store.startIn(backgroundScope)
+        send(AssignmentAction.Load)
+        repository.completeLoad(1, items)
+        runCurrent()
+    }
+
+    private fun TestScope.send(action: AssignmentAction) {
+        store.dispatch(action)
+        runCurrent()
+    }
+
+    private fun TestScope.commit(index: Int, items: List<Assignment>, revision: Long = index + 1L, sync: Boolean? = true) {
+        val request = repository.writes[index - 1]
+        request.persisted.complete(AssignmentSnapshot(revision, items))
+        sync?.let { request.synchronized.complete(it) }
+        runCurrent()
+    }
 }
 
-private class ControlledAssignmentService : AssignmentService {
-    data class Write(val snapshot: List<Assignment>, val respond: (AssignmentAction.WriteResult) -> Unit)
+private fun assignment(text: String): Assignment = Assignment(text = text, subject = "Физика", importance = Importance.NORMAL)
 
-    val loads = linkedMapOf<Long, (AssignmentAction.LoadResult) -> Unit>()
-    val writes = linkedMapOf<Long, Write>()
+private class ControlledRepository : AssignmentRepository {
+    data class Write(
+        val change: AssignmentChange,
+        val persisted: CompletableDeferred<AssignmentSnapshot> = CompletableDeferred(),
+        val synchronized: CompletableDeferred<Boolean> = CompletableDeferred(),
+    )
 
-    override fun load(id: Long, respond: (AssignmentAction.LoadResult) -> Unit) {
-        check(loads.put(id, respond) == null)
+    val loads = mutableListOf<CompletableDeferred<AssignmentSnapshot>>()
+    val writes = mutableListOf<Write>()
+    val observed = MutableStateFlow<AssignmentSnapshot?>(null)
+    var immediate = false
+    var cancelledLoads = 0
+
+    override fun observeAssignments() = observed.filterNotNull()
+    override suspend fun getAssignment(id: AssignmentId) = observed.value?.assignments?.firstOrNull { it.uid == id }
+    override suspend fun refreshFromBackend() = true
+
+    override suspend fun load(): AssignmentSnapshot {
+        val reply = CompletableDeferred<AssignmentSnapshot>()
+        loads += reply
+        if (immediate) completeLoad(loads.size, listOf(assignment("load " + loads.size)))
+        try {
+            return reply.await()
+        } finally {
+            if (!reply.isCompleted) cancelledLoads++
+        }
     }
 
-    override fun write(id: Long, assignments: List<Assignment>, respond: (AssignmentAction.WriteResult) -> Unit) {
-        check(writes.put(id, Write(assignments, respond)) == null)
+    override fun write(change: AssignmentChange): Flow<WriteProgress> = flow {
+        val request = Write(change).also { writes += it }
+        emit(WriteProgress.Persisted(request.persisted.await()))
+        emit(WriteProgress.Synchronized(request.synchronized.await()))
     }
 
-    fun completeLoad(id: Long, assignments: List<Assignment>) =
-        requireNotNull(loads.remove(id)).invoke(AssignmentAction.Loaded(id, assignments))
-
-    fun failLoad(id: Long) = requireNotNull(loads.remove(id)).invoke(AssignmentAction.LoadFailed(id))
-
-    fun completeWrite(id: Long) = requireNotNull(writes.remove(id)).let {
-        it.respond(AssignmentAction.Written(id, it.snapshot))
+    fun completeLoad(index: Int, assignments: List<Assignment>) {
+        loads[index - 1].complete(AssignmentSnapshot(index.toLong(), assignments))
     }
 
-    fun failWrite(id: Long) = requireNotNull(writes.remove(id)).respond(AssignmentAction.WriteFailed(id))
+    fun failLoad(index: Int) { loads[index - 1].completeExceptionally(IOException("fixture failure")) }
 }

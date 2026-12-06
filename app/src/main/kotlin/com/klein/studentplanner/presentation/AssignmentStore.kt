@@ -1,99 +1,149 @@
 package com.klein.studentplanner.presentation
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import com.klein.studentplanner.model.Assignment
+import com.klein.studentplanner.data.AssignmentChange
+import com.klein.studentplanner.data.AssignmentRepository
+import com.klein.studentplanner.data.WriteProgress
 import com.klein.studentplanner.model.AssignmentId
-import java.util.concurrent.Executor
+import com.klein.studentplanner.storage.ExpiredAssignmentException
+import java.io.IOException
+import java.time.Clock
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import org.slf4j.LoggerFactory
 
-internal interface AssignmentService {
-    fun load(id: Long, respond: (AssignmentAction.LoadResult) -> Unit)
-    fun write(id: Long, assignments: List<Assignment>, respond: (AssignmentAction.WriteResult) -> Unit)
-}
-
-/** Drains one mailbox on the supplied owner executor, including reentrant callbacks. */
 internal class AssignmentStore(
-    private val service: AssignmentService,
-    private val owner: Executor,
+    private val repository: AssignmentRepository,
     private val newId: () -> AssignmentId,
+    private val clock: Clock,
 ) {
-    private val mailbox = ArrayDeque<AssignmentAction>()
-    private var draining = false
+    private val actions = Channel<AssignmentAction>(Channel.UNLIMITED)
+    private val notices = Channel<AssignmentEvent>(Channel.UNLIMITED)
+    private val mutableState = MutableStateFlow(AssignmentListState())
+    val state = mutableState.asStateFlow()
+    val events = notices.receiveAsFlow()
 
-    var state by mutableStateOf(AssignmentListState())
-        private set
+    fun startIn(scope: CoroutineScope) {
+        scope.launch(CoroutineName("assignment-actions")) {
+            launch(CoroutineName("assignment-observer")) {
+                repository.observeAssignments().collect { dispatch(AssignmentAction.Observed(it)) }
+            }
+            for (action in actions) handle(action, this)
+        }
+    }
 
     fun dispatch(action: AssignmentAction) {
-        val schedule = synchronized(mailbox) {
-            mailbox.addLast(action)
-            if (draining) false else {
-                draining = true
-                true
-            }
-        }
-        if (schedule) owner.execute(::drain)
+        actions.trySend(action)
     }
 
-    private fun drain() {
-        while (true) {
-            val action = synchronized(mailbox) {
-                mailbox.removeFirstOrNull().also { if (it == null) draining = false }
-            } ?: return
-            handle(action)
-        }
+    fun close() {
+        actions.cancel()
+        notices.close()
     }
 
-    private fun handle(action: AssignmentAction) {
-        state = reduce(state, action)
+    private fun publish(action: AssignmentAction) {
+        mutableState.value = reduce(state.value, action)
+    }
+
+    private fun handle(action: AssignmentAction, scope: CoroutineScope) {
+        val prior = state.value
+        publish(action)
         when (action) {
-            AssignmentAction.Load -> if (state.pendingWrite == null) {
-                val id = state.requestId + 1
-                state = reduce(state, AssignmentAction.LoadStarted(id))
-                service.load(id, ::dispatch)
+            AssignmentAction.Load -> if (prior.pendingWrite == null) load(scope)
+            is AssignmentAction.SaveDraft -> if (prior.canChange && prior.saveReceipt?.editor != action.editor) {
+                saveDraft(action, scope)
             }
-            is AssignmentAction.SaveDraft -> if (state.canChange && state.saveReceipt?.editor != action.editor) {
-                saveDraft(action)
+            is AssignmentAction.Delete -> if (prior.canChange && prior.assignments.any { it.uid == action.id }) {
+                beginWrite(scope, AssignmentOperation.Delete, AssignmentChange.Delete(action.id))
             }
-            is AssignmentAction.Delete -> if (state.canChange && state.assignments.any { it.uid == action.id }) {
-                beginWrite(AssignmentOperation.Delete, state.assignments.filterNot { it.uid == action.id })
-            }
-            is AssignmentAction.SetDone -> if (state.canChange) {
-                if (state.assignments.any { it.uid == action.id && it.isDone != action.done }) {
-                    beginWrite(AssignmentOperation.Completion, state.assignments.map {
-                        if (it.uid == action.id) it.copy(isDone = action.done) else it
-                    })
+            is AssignmentAction.SetDone -> if (prior.canChange) {
+                if (prior.assignments.any { it.uid == action.id && it.isDone != action.done }) {
+                    beginWrite(scope, AssignmentOperation.Completion, AssignmentChange.SetDone(action.id, action.done))
                 }
             }
+            is AssignmentAction.RefreshFinished -> if (prior.activeRefresh == action.id && !action.successful) {
+                notify(AssignmentEvent.RefreshUnavailable)
+            }
+            is AssignmentAction.SynchronizationFinished -> if (!action.successful) {
+                notify(AssignmentEvent.ChangesNotSynchronized)
+            }
             is AssignmentAction.LoadStarted, is AssignmentAction.WriteStarted, is AssignmentAction.InvalidDraft,
-            is AssignmentAction.LoadResult, is AssignmentAction.WriteResult, is AssignmentAction.ConsumeSave -> Unit
+            is AssignmentAction.LoadResult, is AssignmentAction.WriteResult, is AssignmentAction.ConsumeSave,
+            is AssignmentAction.Observed -> Unit
         }
     }
 
-    private fun saveDraft(action: AssignmentAction.SaveDraft) {
+    private fun load(scope: CoroutineScope) {
+        val id = state.value.requestId + 1
+        publish(AssignmentAction.LoadStarted(id))
+        scope.launch(CoroutineName("assignment-load-$id")) {
+            val snapshot = try {
+                repository.load()
+            } catch (_: IOException) {
+                dispatch(AssignmentAction.LoadFailed(id))
+                return@launch
+            } catch (_: SecurityException) {
+                dispatch(AssignmentAction.LoadFailed(id))
+                return@launch
+            }
+            dispatch(AssignmentAction.Loaded(id, snapshot))
+            dispatch(AssignmentAction.RefreshFinished(id, repository.refreshFromBackend()))
+        }
+    }
+
+    private fun saveDraft(action: AssignmentAction.SaveDraft, scope: CoroutineScope) {
         val draft = action.draft
-        val assignment = draft.toAssignmentOrNull(newId)
-        val position = assignment?.let { replacement -> state.assignments.indexOfFirst { it.uid == replacement.uid } } ?: -1
-        val creating = draft.id == null
-        if (assignment == null || creating == (position >= 0)) {
-            state = reduce(state, AssignmentAction.InvalidDraft(action.editor))
+        if (draft.deadline?.let { it <= clock.instant() } == true) {
+            publish(AssignmentAction.InvalidDraft(action.editor, AssignmentFailure.ExpiredDeadline))
             return
         }
-        val snapshot = if (creating) listOf(assignment) + state.assignments
-        else state.assignments.toMutableList().apply { set(position, assignment) }
+        val assignment = draft.toAssignmentOrNull(newId)
+        val exists = assignment != null && state.value.assignments.any { it.uid == assignment.uid }
+        if (assignment == null || (draft.id == null) == exists) {
+            publish(AssignmentAction.InvalidDraft(action.editor))
+            return
+        }
         val palette = draft.customColor?.let { PaletteSelection(it, draft.usesCustomColor) }
-        beginWrite(AssignmentOperation.Save, snapshot, action.editor, assignment.uid, palette)
+        beginWrite(scope, AssignmentOperation.Save, AssignmentChange.Save(assignment), action.editor, assignment.uid, palette)
     }
 
     private fun beginWrite(
+        scope: CoroutineScope,
         operation: AssignmentOperation,
-        assignments: List<Assignment>,
+        change: AssignmentChange,
         editor: String? = null,
         editedId: AssignmentId? = null,
         palette: PaletteSelection? = null,
     ) {
-        val write = PendingWrite(state.requestId + 1, operation, editor, editedId, palette)
-        state = reduce(state, AssignmentAction.WriteStarted(write))
-        service.write(write.requestId, immutableAssignments(assignments), ::dispatch)
+        val id = state.value.requestId + 1
+        publish(AssignmentAction.WriteStarted(PendingWrite(id, operation, editor, editedId, palette)))
+        scope.launch(CoroutineName("assignment-write-$id")) {
+            try {
+                repository.write(change).collect { result ->
+                    dispatch(when (result) {
+                        is WriteProgress.Persisted -> AssignmentAction.Written(id, result.snapshot)
+                        is WriteProgress.Synchronized -> AssignmentAction.SynchronizationFinished(result.successful)
+                    })
+                }
+            } catch (_: ExpiredAssignmentException) {
+                dispatch(AssignmentAction.WriteFailed(id, AssignmentFailure.ExpiredDeadline))
+            } catch (_: IOException) {
+                dispatch(AssignmentAction.WriteFailed(id))
+            } catch (_: SecurityException) {
+                dispatch(AssignmentAction.WriteFailed(id))
+            }
+        }
+    }
+
+    private fun notify(event: AssignmentEvent) {
+        if (notices.trySend(event).isSuccess) logger.info("queued notice={}", event)
+    }
+
+    private companion object {
+        val logger = LoggerFactory.getLogger("AssignmentStore")
     }
 }
