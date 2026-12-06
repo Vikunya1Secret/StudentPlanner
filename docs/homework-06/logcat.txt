@@ -1,0 +1,25 @@
+# Исходный порядок выбранных строк Logcat. PID удалены. UUID заменены на id-N.
+# Сетевой сбой, один Snackbar и поворот.
+PlannerActivity: onCreate
+AssignmentRemote: start operation=Load id=null attempt=1
+AssignmentRemote: finish operation=Load id=null attempt=1
+AssignmentRemote: start operation=Upsert id=id-1 attempt=1
+AssignmentRemote: offline operation=Upsert id=id-1 attempt=1
+PlannerNotice: show notice=ChangesNotSynchronized
+AssignmentStore: queued notice=ChangesNotSynchronized
+PlannerActivity: onDestroy changingConfiguration=true
+PlannerActivity: onCreate
+PlannerActivity: onDestroy changingConfiguration=true
+PlannerActivity: onCreate
+AssignmentRemote: start operation=Upsert id=id-1 attempt=2
+PlannerActivity: onDestroy changingConfiguration=false
+
+# Поворот при ожидающей загрузке.
+PlannerActivity: onCreate
+AssignmentRemote: start operation=Load id=null attempt=1
+PlannerActivity: onDestroy changingConfiguration=true
+PlannerActivity: onCreate
+PlannerActivity: onDestroy changingConfiguration=true
+PlannerActivity: onCreate
+AssignmentRemote: finish operation=Load id=null attempt=1
+PlannerActivity: onDestroy changingConfiguration=false
