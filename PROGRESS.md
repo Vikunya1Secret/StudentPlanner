@@ -7,3 +7,7 @@
 | 3 | [hw3-v2](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw3-v2) | Чистая сборка, 29 JVM-тестов, 6 инструментальных тестов, Lint без ошибок, 12 снимков Pixel 7 API 36. [Отчёт](docs/homework-03/README.md) |
 | 4 | [hw4-v2](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw4-v2) | Чистая сборка, 32 JVM-теста, 10 инструментальных тестов, Lint без ошибок, 14 снимков и запись перехода на Pixel 7 API 36. [Отчёт](docs/homework-04/README.md) |
 | 5 | [hw5-v2](https://github.com/Vikunya1Secret/StudentPlanner/tree/hw5-v2) | Чистая сборка, 40 JVM-тестов, 12 инструментальных тестов и Lint без ошибок. [Отчёт](docs/homework-05/README.md) |
+
+## Проверка публикации
+
+6 декабря 2026 года опубликованы пять контрольных версий из таблицы. Ветка `main` на GitHub указывает на `hw5-v2` (`9f30595`). Страницы тегов доступны без входа. Git-хеши всех файлов в опубликованных снимках совпали с локальными.
