@@ -15,7 +15,7 @@ internal data class AssignmentEntity(
     @PrimaryKey val uid: String,
     val subject: String,
     val text: String,
-    val importance: String,
+    val importance: Int,
     @ColumnInfo(name = "color_rgb") val colorRgb: Int,
     @ColumnInfo(name = "deadline_ms") val deadlineMillis: Long?,
     @ColumnInfo(name = "is_done") val isDone: Boolean,
@@ -30,8 +30,21 @@ internal data class CacheInitialization(
 
 internal const val INITIALIZATION_ID = 1
 
+private fun Importance.toDatabaseCode(): Int = when (this) {
+    Importance.LOW -> 0
+    Importance.NORMAL -> 1
+    Importance.HIGH -> 2
+}
+
+private fun importanceFromCode(code: Int): Importance = when (code) {
+    0 -> Importance.LOW
+    1 -> Importance.NORMAL
+    2 -> Importance.HIGH
+    else -> throw IOException("Unknown assignment importance")
+}
+
 internal fun Assignment.toEntity(sortOrder: Long) = AssignmentEntity(
-    uid.toString(), subject, text, importance.name, color.rgb, deadline?.toEpochMilli(), isDone, sortOrder,
+    uid.toString(), subject, text, importance.toDatabaseCode(), color.rgb, deadline?.toEpochMilli(), isDone, sortOrder,
 )
 
 internal fun AssignmentEntity.toAssignment(): Assignment = try {
@@ -39,7 +52,7 @@ internal fun AssignmentEntity.toAssignment(): Assignment = try {
         uid = requireNotNull(AssignmentId.parse(uid)),
         text = text,
         subject = subject,
-        importance = Importance.valueOf(importance),
+        importance = importanceFromCode(importance),
         color = AssignmentColor(colorRgb),
         deadline = deadlineMillis?.let(Instant::ofEpochMilli),
         isDone = isDone,

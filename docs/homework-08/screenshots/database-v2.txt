@@ -1,0 +1,19 @@
+Pixel 7 API 36 — in-place APK update and manual SQLite migration
+Before install -r:
+versionCode=3 minSdk=26 targetSdk=36
+lastUpdateTime=2026-12-08 03:23:03
+firstInstallTime=2026-12-08 03:23:03
+
+After install -r:
+versionCode=4 minSdk=26 targetSdk=36
+lastUpdateTime=2026-12-08 03:31:26
+firstInstallTime=2026-12-08 03:23:03
+
+Actual SQLite user_version=2; row count=3; cache_initialization=1|1.
+
+SQLite result (test fixture only):
+[{"uid":"10000000-0000-4000-8000-000000000001","subject":"Математика","text":"Проверить интеграл","importance":0,"importance_type":"integer","color_rgb":12380369,"deadline_ms":null,"is_done":0,"sort_order":0},
+{"uid":"10000000-0000-4000-8000-000000000002","subject":"Русский язык","text":"Разобрать причастия","importance":1,"importance_type":"integer","color_rgb":16777215,"deadline_ms":1956527999999,"is_done":1,"sort_order":1},
+{"uid":"10000000-0000-4000-8000-000000000003","subject":"Физика","text":"Решить задачу о волнах","importance":2,"importance_type":"integer","color_rgb":12180983,"deadline_ms":1956614399999,"is_done":0,"sort_order":2}]
+
+UUIDs, subjects, descriptions, colors, nullable deadlines, completion, order, legacy JSON and pending Save/Delete entries matched before and after.

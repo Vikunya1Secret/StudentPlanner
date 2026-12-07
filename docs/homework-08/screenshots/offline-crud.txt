@@ -1,0 +1,4 @@
+Active default network: none
+Cold start from v2 while offline displayed all three migrated records.
+Editor creation, text edit and completion were previously checked against SQLite and survived a cold start.
+Deleted only the newly created row. The three migrated records still appeared after cold restart.

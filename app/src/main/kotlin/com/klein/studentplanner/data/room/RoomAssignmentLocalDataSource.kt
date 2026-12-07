@@ -37,6 +37,7 @@ internal class RoomAssignmentLocalDataSource(
     private val dao = database.assignments()
     private val mutex = Mutex()
     private val snapshots = MutableStateFlow<AssignmentSnapshot?>(null)
+    private var initialized = false
 
     override fun observe(): Flow<AssignmentSnapshot> = flow {
         // Wait for a successful initial load, including the legacy import.
@@ -135,7 +136,10 @@ internal class RoomAssignmentLocalDataSource(
 
     private suspend fun <T> access(block: suspend () -> T): T = mutex.withLock {
         try {
-            initialize()
+            if (!initialized) {
+                initialize()
+                initialized = true
+            }
             block()
         } catch (failure: SQLiteException) {
             throw IOException("Assignment database is unavailable", failure)

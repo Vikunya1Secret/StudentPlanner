@@ -1,0 +1,20 @@
+StudentPlanner Persistence — verification on 2026-12-08
+
+Gradle: BUILD SUCCESSFUL in 1m 21s
+Core JVM: tests=24, failures=0.
+App JVM: tests=44, failures=0.
+Lint: errors=0, warnings=30.
+
+Android instrumentation, Pixel 7 API 36:
+
+com.klein.studentplanner.AssignmentEditorTest:...
+com.klein.studentplanner.AssignmentNavigationTest:....
+com.klein.studentplanner.ConcurrencyUiTest:....
+com.klein.studentplanner.StorageFailureTest:..
+com.klein.studentplanner.StorageIntegrationTest:...
+com.klein.studentplanner.data.room.PlannerMigrationTest:.
+com.klein.studentplanner.data.room.RoomAssignmentLocalDataSourceTest:..........
+
+Time: 60.75
+
+OK (27 tests)

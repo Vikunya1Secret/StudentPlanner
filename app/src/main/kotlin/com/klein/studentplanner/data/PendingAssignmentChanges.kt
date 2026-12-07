@@ -17,7 +17,7 @@ internal interface PendingAssignmentChanges {
     suspend fun write(changes: Map<AssignmentId, PendingChange>)
 }
 
-/** One latest intent per affected UUID. The assignment text stays in FileStorage. */
+/** One latest intent per affected UUID. Assignment fields stay in the local cache. */
 internal class FilePendingAssignmentChanges(
     private val file: File,
     private val io: CoroutineDispatcher,
