@@ -1,12 +1,14 @@
 package com.klein.studentplanner
 
 import android.app.Application
+import androidx.lifecycle.ViewModelProvider
 import com.google.gson.GsonBuilder
 import com.google.gson.Strictness
 import com.klein.studentplanner.data.AssignmentRemoteDataSource
 import com.klein.studentplanner.data.network.RetrofitAssignmentRemoteDataSource
 import com.klein.studentplanner.data.network.todoApi
 import com.klein.studentplanner.data.network.todoHttpClient
+import com.klein.studentplanner.data.room.PlannerDatabase
 import com.klein.studentplanner.di.PlannerGraph
 import com.klein.studentplanner.model.Assignment
 import java.io.File
@@ -19,12 +21,16 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
 open class PlannerApplication : Application() {
-    internal val plannerFactory by lazy {
+    internal open val plannerFactory: ViewModelProvider.Factory by lazy { createPlannerFactory() }
+
+    internal fun createPlannerFactory(): ViewModelProvider.Factory {
         val clock = Clock.systemUTC()
-        PlannerGraph(
-            assignmentFile(), clock, remote(clock), { initialAssignments(clock) }, applyRemoteSnapshot,
+        return PlannerGraph(
+            createDatabase(), assignmentFile(), clock, remote(clock), { initialAssignments(clock) }, applyRemoteSnapshot,
         ).viewModelFactory
     }
+
+    internal open fun createDatabase() = PlannerDatabase.open(applicationContext)
 
     protected open fun assignmentFile(): File = filesDir.resolve("assignments.json")
     internal open fun initialAssignments(clock: Clock): List<Assignment> = emptyList()

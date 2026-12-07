@@ -13,7 +13,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.klein.studentplanner.storage.FileStorage
+
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -57,11 +57,7 @@ class ConcurrencyUiTest {
         compose.onNodeWithText("Изменения сохранены на устройстве. Не удалось синхронизировать данные.").assertIsDisplayed()
         capture("snackbar")
         val source = compose.activity.application as PlannerTestApplication
-        val file = source.fixture
-        val id = FileStorage().let { storage ->
-            storage.load(file)
-            storage.assignments.single { it.subject == subject }.uid
-        }
+        val id = source.storedAssignments().single { it.subject == subject }.uid
 
         withLandscape {
             node("sync-snackbar").assertDoesNotExist()
@@ -76,9 +72,7 @@ class ConcurrencyUiTest {
         node("assignment-save").performScrollTo().performClick()
         awaitList()
         compose.onNodeWithText(updated).assertIsDisplayed()
-        val stored = FileStorage()
-        stored.load(file)
-        assertEquals(updated, stored.find(id)?.text)
+        assertEquals(updated, source.storedAssignments().single { it.uid == id }.text)
         capture("updated")
     }
 
@@ -87,8 +81,8 @@ class ConcurrencyUiTest {
         val subject = "Сетевые протоколы"
         val description = "Проверить ревизию после восстановления связи"
         awaitList()
-        val file = (compose.activity.application as PlannerTestApplication).fixture
-        val journal = file.resolveSibling("pending-sync.txt")
+        val source = compose.activity.application as PlannerTestApplication
+        val journal = source.fixture.resolveSibling("pending-sync.txt")
         val previous = journal.readText()
         journal.writeText("")
         try {
@@ -96,9 +90,7 @@ class ConcurrencyUiTest {
             fill(subject, description)
             node("assignment-save").performScrollTo().performClick()
             compose.waitUntil(7_000) { node("sync-snackbar").isDisplayed() }
-            val storage = FileStorage()
-            storage.load(file)
-            val id = storage.assignments.single { it.subject == subject }.uid
+            val id = source.storedAssignments().single { it.subject == subject }.uid
             assertTrue(journal.readLines().any { it == "$id Save" })
             capture("retry-pending")
             node("retry-network").performClick()

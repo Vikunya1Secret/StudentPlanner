@@ -84,23 +84,23 @@ class StorageIntegrationTest {
     }
 
     @Test
-    fun mainActivityHasExpectedResourcesAndRecreatesWithSameFile() {
+    fun mainActivityHasExpectedResourcesAndRecreatesWithSameDatabase() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            val stored = (context.applicationContext as PlannerTestApplication).fixture
+            val app = context.applicationContext as PlannerTestApplication
             val timeout = SystemClock.elapsedRealtime() + 5_000
-            while (!stored.isFile && SystemClock.elapsedRealtime() < timeout) SystemClock.sleep(10)
+            while (!app.isInitialized() && SystemClock.elapsedRealtime() < timeout) SystemClock.sleep(10)
             scenario.onActivity { activity ->
                 assertEquals("StudentPlanner", activity.getString(R.string.app_name))
                 assertTrue(context.packageManager.getApplicationIcon(context.applicationInfo) is AdaptiveIconDrawable)
-                assertTrue(stored.isFile)
             }
-            val before = stored.readText()
+            assertTrue(app.isInitialized())
+            val before = app.storedAssignments()
             scenario.recreate()
             scenario.onActivity { activity ->
                 assertFalse(activity.isFinishing)
-                assertEquals(before, stored.readText())
-                assertTrue(FileStorage(clock).load(stored).fileFound)
             }
+            assertTrue(app.isInitialized())
+            assertEquals(before, app.storedAssignments())
         }
     }
 

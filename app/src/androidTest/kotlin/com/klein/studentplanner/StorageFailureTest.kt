@@ -7,35 +7,41 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.klein.studentplanner.storage.FileStorage
+
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
+
 
 @RunWith(AndroidJUnit4::class)
 class StorageFailureTest {
     @get:Rule val compose = createEmptyComposeRule()
 
     @Test
-    fun corruptFileShowsRetryAndRemainsUntouchedUntilRecovery() = withFixture { file ->
+    fun corruptLegacyFileShowsRetryAndRemainsUntouchedUntilRecovery() = withFixture { app ->
+        val file = app.fixture
         val corrupt = "[неповреждать_исходные_байты"
         file.writeText(corrupt)
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.waitUntil(7_000) { node("load-error").isDisplayed() }
             assertEquals(corrupt, file.readText())
+            assertFalse(app.isInitialized())
+            assertTrue(app.storedAssignments().isEmpty())
             node("new-assignment").assertDoesNotExist()
             capture("load-error")
             file.writeText("[]")
             node("retry-load").performClick()
             compose.waitUntil(7_000) { node("list-empty").isDisplayed() }
             assertEquals("[]", file.readText())
+            assertTrue(app.isInitialized())
+            assertTrue(app.storedAssignments().isEmpty())
         }
     }
 
     @Test
-    fun writeFailureKeepsDraftAcrossRecreationAndAllowsRetry() = withFixture { file ->
+    fun writeFailureKeepsDraftAcrossRecreationAndAllowsRetry() = withFixture { app ->
+        val file = app.fixture
         file.writeText("[]")
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.waitUntil(7_000) { node("new-assignment").isDisplayed() }
@@ -43,41 +49,35 @@ class StorageFailureTest {
             node("subject").performTextReplacement("Теория графов")
             node("description").performTextReplacement("Проверить черновик")
 
-            val original = file.resolveSibling("original.json")
-            assertTrue(file.renameTo(original))
-            assertTrue(file.mkdir())
+            val db = app.database.openHelper.writableDatabase
+            db.execSQL(
+                """CREATE TRIGGER reject_test_write BEFORE INSERT ON assignments
+                   BEGIN SELECT RAISE(ABORT, 'test write failure'); END""",
+            )
             try {
                 node("assignment-save").performScrollTo().performClick()
                 compose.waitUntil(7_000) { node("save-error").isDisplayed() }
-                assertEquals("[]", original.readText())
+                assertEquals("[]", file.readText())
+                assertTrue(app.storedAssignments().isEmpty())
                 scenario.recreate()
                 node("subject").assertTextContains("Теория графов")
                 node("description").assertTextContains("Проверить черновик")
                 node("save-error").assertIsDisplayed()
                 capture("save-error")
             } finally {
-                check(file.delete())
-                check(original.renameTo(file))
+                db.execSQL("DROP TRIGGER reject_test_write")
             }
 
             node("assignment-save").performScrollTo().performClick()
             compose.waitUntil(7_000) { node("new-assignment").isDisplayed() }
             compose.onNodeWithText("Теория графов").assertIsDisplayed()
-            val restored = FileStorage()
-            restored.load(file)
-            assertEquals("Проверить черновик", restored.assignments.single().text)
+            assertEquals("Проверить черновик", app.storedAssignments().single().text)
         }
     }
 
-    private fun withFixture(test: (File) -> Unit) {
+    private fun withFixture(test: (PlannerTestApplication) -> Unit) {
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as PlannerTestApplication
-        val file = app.fixture
-        val original = file.takeIf(File::isFile)?.readBytes()
-        try {
-            test(file)
-        } finally {
-            if (original == null) file.delete() else file.writeBytes(original)
-        }
+        app.withFreshStorage { test(app) }
     }
 
     private fun node(tag: String) = compose.onNodeWithTag(tag)

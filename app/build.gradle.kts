@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
 }
 
 android {
@@ -14,8 +16,8 @@ android {
         applicationId = "com.klein.studentplanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "com.klein.studentplanner.PlannerTestRunner"
     }
 
@@ -34,6 +36,8 @@ android {
         }
     }
 
+    sourceSets["androidTest"].assets.srcDir("schemas")
+
     lint {
         checkDependencies = true
     }
@@ -43,7 +47,14 @@ kotlin {
     jvmToolchain(17)
 }
 
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
+    androidTestImplementation(libs.room.testing)
     implementation(project(":core")) {
         exclude(group = "org.json", module = "json")
     }
