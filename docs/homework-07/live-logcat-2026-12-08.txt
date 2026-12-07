@@ -1,0 +1,15 @@
+Pixel 7 API 36, 2026-12-08. Selected TodoBackend Logcat entries.
+The HTTP method, status and revision come from the existing app. Process and thread IDs are omitted.
+
+00:29:38.553 TodoBackend: method=GET status=200 revision=3
+00:32:13.746 TodoBackend: method=POST status=200 revision=4
+00:32:24.394 TodoBackend: method=PUT status=200 revision=5
+00:32:32.376 TodoBackend: method=DELETE status=200 revision=6
+00:35:07.544 TodoBackend: method=GET status=200 revision=7
+00:35:54.091 TodoBackend: method=GET status=200 revision=8
+00:35:59.534 TodoBackend: method=GET status=200 revision=9
+00:36:03.097 TodoBackend: method=PUT status=200 revision=10
+00:37:42.378 TodoBackend: method=GET status=200 revision=11
+00:37:47.732 TodoBackend: method=GET status=200 revision=12
+00:37:51.606 TodoBackend: method=PUT status=200 revision=13
+00:38:52.757 TodoBackend: method=GET status=200 revision=14

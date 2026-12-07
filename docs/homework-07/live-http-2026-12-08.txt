@@ -1,0 +1,33 @@
+TodoBackend live verification, 2026-12-08
+Identifiers, headers and response bodies omitted.
+
+Windows without Authorization: GET /todo/objects -> HTTP 401.
+
+Windows authenticated CRUD (one newly generated test UUID):
+GET objects -> 200, revision=0
+GET objects/{isolated-id} -> 404
+POST objects -> 200, revision=1
+GET objects/{isolated-id} -> 200, revision=1
+PUT objects/{isolated-id} -> 200, revision=2
+GET objects/{isolated-id} -> 200, revision=2
+DELETE objects/{isolated-id} -> 200, revision=3
+GET objects/{isolated-id} -> 404
+Authenticated CRUD and cleanup verified.
+
+Pixel 7 API 36 authenticated UI (a separate newly generated test UUID):
+Pixel 7 GET /todo/objects -> 200 revision=3 on cold start.
+Pixel 7 POST /todo/objects -> 200 revision=4. Independent GET confirmed the isolated UUID and initial payload.
+Pixel 7 PUT /todo/objects/{device-test-id} -> 200 revision=5. Independent GET confirmed the same UUID, created_at and updated fields.
+Pixel 7 DELETE /todo/objects/{device-test-id} -> 200 revision=6. Independent GET -> 404. Test record removed.
+
+External fixture, cold start with an empty device cache, and stale revision probe:
+External fixture POST /todo/objects -> 200 revision=12; device cache was empty.
+Pixel 7 GET /todo/objects -> 200 revision=12; test card loaded on cold start.
+External fixture PUT /todo/objects/{server-fixture-id} -> 200 revision=13; device still knows revision 12.
+Windows control PUT with prior revision 12 -> 200 revision=13.
+Pixel 7 PUT -> 200 revision=13 without an observed conflict. Independent GET confirmed isDone=true.
+Fixture cleanup DELETE /todo/objects/{server-fixture-id} -> 200 revision=14.
+Independent GET returned 404 after fixture cleanup.
+Final authenticated GET /todo/objects -> 200 revision=14. Empty server list and empty app cache confirmed.
+
+The stale-revision PUT received HTTP 200 in this live run. HTTP 400 unsynchronizedData was verified in the existing MockWebServer tests.
