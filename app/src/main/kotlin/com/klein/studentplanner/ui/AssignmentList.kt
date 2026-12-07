@@ -78,6 +78,7 @@ internal fun AssignmentListScreen(
     onDelete: (AssignmentId) -> Unit,
     onSetDone: (AssignmentId, Boolean) -> Unit,
     onRetry: () -> Unit,
+    onRetryNetwork: () -> Unit,
 ) {
     val assignments = state.assignments
     var pendingDeletion by rememberSaveable { mutableStateOf<String?>(null) }
@@ -107,6 +108,13 @@ internal fun AssignmentListScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (state.hasLoaded && state.issue?.operation != AssignmentOperation.Load) item {
+                    TextButton(
+                        onClick = onRetryNetwork,
+                        enabled = state.canChange && state.activeRefresh == null,
+                        modifier = Modifier.testTag("retry-network"),
+                    ) { Text(stringResource(R.string.action_sync)) }
+                }
                 val issue = state.issue
                 if (issue?.operation == AssignmentOperation.Load) item {
                     Column(Modifier.testTag("load-error")) {

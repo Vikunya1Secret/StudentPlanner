@@ -74,4 +74,6 @@
     <string name="action_delete">Удалить</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_confirm">Готово</string>
+    <string name="action_sync">Синхронизировать</string>
+    <string name="remote_retry_error">Не удалось синхронизировать данные. Попробуйте ещё раз.</string>
 </resources>

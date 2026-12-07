@@ -54,6 +54,7 @@ internal class AssignmentStore(
         publish(action)
         when (action) {
             AssignmentAction.Load -> if (prior.pendingWrite == null) load(scope)
+            AssignmentAction.RetryNetwork -> if (prior.canChange && prior.activeRefresh == null) retryNetwork(scope)
             is AssignmentAction.SaveDraft -> if (prior.canChange && prior.saveReceipt?.editor != action.editor) {
                 saveDraft(action, scope)
             }
@@ -66,12 +67,12 @@ internal class AssignmentStore(
                 }
             }
             is AssignmentAction.RefreshFinished -> if (prior.activeRefresh == action.id && !action.successful) {
-                notify(AssignmentEvent.RefreshUnavailable)
+                notify(if (action.manual) AssignmentEvent.RetryUnavailable else AssignmentEvent.RefreshUnavailable)
             }
             is AssignmentAction.SynchronizationFinished -> if (!action.successful) {
                 notify(AssignmentEvent.ChangesNotSynchronized)
             }
-            is AssignmentAction.LoadStarted, is AssignmentAction.WriteStarted, is AssignmentAction.InvalidDraft,
+            is AssignmentAction.LoadStarted, is AssignmentAction.RetryStarted, is AssignmentAction.WriteStarted, is AssignmentAction.InvalidDraft,
             is AssignmentAction.LoadResult, is AssignmentAction.WriteResult, is AssignmentAction.ConsumeSave,
             is AssignmentAction.Observed -> Unit
         }
@@ -92,6 +93,14 @@ internal class AssignmentStore(
             }
             dispatch(AssignmentAction.Loaded(id, snapshot))
             dispatch(AssignmentAction.RefreshFinished(id, repository.refreshFromBackend()))
+        }
+    }
+
+    private fun retryNetwork(scope: CoroutineScope) {
+        val id = state.value.requestId + 1
+        publish(AssignmentAction.RetryStarted(id))
+        scope.launch(CoroutineName("assignment-retry-$id")) {
+            dispatch(AssignmentAction.RefreshFinished(id, repository.retryNetwork(), manual = true))
         }
     }
 

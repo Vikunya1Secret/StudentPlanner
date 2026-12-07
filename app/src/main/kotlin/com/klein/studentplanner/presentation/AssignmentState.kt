@@ -8,7 +8,7 @@ import java.util.Collections
 internal enum class AssignmentOperation { Load, Save, Delete, Completion }
 
 internal enum class AssignmentFailure { Local, ExpiredDeadline }
-internal enum class AssignmentEvent { RefreshUnavailable, ChangesNotSynchronized }
+internal enum class AssignmentEvent { RefreshUnavailable, ChangesNotSynchronized, RetryUnavailable }
 internal data class AssignmentIssue(
     val operation: AssignmentOperation,
     val editor: String? = null,
@@ -53,19 +53,21 @@ internal data class AssignmentListState(
 internal sealed interface AssignmentAction {
     sealed interface UserAction : AssignmentAction
     data object Load : UserAction
+    data object RetryNetwork : UserAction
     data class SaveDraft(val editor: String, val draft: AssignmentDraft) : UserAction
     data class Delete(val id: AssignmentId) : UserAction
     data class SetDone(val id: AssignmentId, val done: Boolean) : UserAction
     data class ConsumeSave(val receipt: SaveReceipt) : UserAction
     data class InvalidDraft(val editor: String, val failure: AssignmentFailure = AssignmentFailure.Local) : AssignmentAction
     data class LoadStarted(val id: Long) : AssignmentAction
+    data class RetryStarted(val id: Long) : AssignmentAction
     data class WriteStarted(val write: PendingWrite) : AssignmentAction
 
     sealed interface LoadResult : AssignmentAction { val id: Long }
     data class Loaded(override val id: Long, val snapshot: AssignmentSnapshot) : LoadResult
     data class LoadFailed(override val id: Long) : LoadResult
     data class Observed(val snapshot: AssignmentSnapshot) : AssignmentAction
-    data class RefreshFinished(val id: Long, val successful: Boolean) : AssignmentAction
+    data class RefreshFinished(val id: Long, val successful: Boolean, val manual: Boolean = false) : AssignmentAction
     data class SynchronizationFinished(val successful: Boolean) : AssignmentAction
 
     sealed interface WriteResult : AssignmentAction { val id: Long }
@@ -74,12 +76,13 @@ internal sealed interface AssignmentAction {
 }
 
 internal fun reduce(state: AssignmentListState, action: AssignmentAction): AssignmentListState = when (action) {
-    AssignmentAction.Load, is AssignmentAction.SaveDraft, is AssignmentAction.Delete, is AssignmentAction.SetDone -> state
+    AssignmentAction.Load, AssignmentAction.RetryNetwork, is AssignmentAction.SaveDraft, is AssignmentAction.Delete, is AssignmentAction.SetDone -> state
     is AssignmentAction.ConsumeSave ->
         if (state.saveReceipt == action.receipt) state.copy(saveReceipt = null) else state
     is AssignmentAction.InvalidDraft -> state.copy(issue = AssignmentIssue(AssignmentOperation.Save, action.editor, action.failure))
     is AssignmentAction.LoadStarted ->
         state.copy(requestId = action.id, activeLoad = action.id, activeRefresh = null, issue = null)
+    is AssignmentAction.RetryStarted -> state.copy(requestId = action.id, activeRefresh = action.id)
     is AssignmentAction.Loaded -> if (state.activeLoad != action.id) state else
         state.withSnapshot(action.snapshot).copy(hasLoaded = true, activeLoad = null, activeRefresh = action.id)
     is AssignmentAction.LoadFailed -> if (state.activeLoad != action.id) state else

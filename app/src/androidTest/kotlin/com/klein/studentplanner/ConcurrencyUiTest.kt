@@ -82,6 +82,37 @@ class ConcurrencyUiTest {
         capture("updated")
     }
 
+    @Test
+    fun manualSyncSendsPendingEditAndKeepsLocalRecord() {
+        val subject = "Сетевые протоколы"
+        val description = "Проверить ревизию после восстановления связи"
+        awaitList()
+        val file = (compose.activity.application as PlannerTestApplication).fixture
+        val journal = file.resolveSibling("pending-sync.txt")
+        val previous = journal.readText()
+        journal.writeText("")
+        try {
+            node("new-assignment").performClick()
+            fill(subject, description)
+            node("assignment-save").performScrollTo().performClick()
+            compose.waitUntil(7_000) { node("sync-snackbar").isDisplayed() }
+            val storage = FileStorage()
+            storage.load(file)
+            val id = storage.assignments.single { it.subject == subject }.uid
+            assertTrue(journal.readLines().any { it == "$id Save" })
+            capture("retry-pending")
+            node("retry-network").performClick()
+            node("remote-loading").assertIsDisplayed()
+            compose.waitUntil(15_000) { !node("remote-loading").isDisplayed() }
+            assertFalse(journal.readLines().any { it.startsWith("$id ") })
+            compose.onNodeWithText(subject).assertIsDisplayed()
+            compose.onNodeWithText(description).assertIsDisplayed()
+            capture("retry-complete")
+        } finally {
+            journal.writeText(previous)
+        }
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Test
     fun pastCalendarDayKeepsDraftAndShowsSpecificError() {
@@ -145,11 +176,16 @@ class ConcurrencyUiTest {
     private fun node(tag: String) = compose.onNodeWithTag(tag)
 
     private fun capture(name: String) {
-        if (InstrumentationRegistry.getArguments().getString("hw6Screenshots") != "true") return
+        val args = InstrumentationRegistry.getArguments()
+        val destination = when {
+            args.getString("hw7Screenshots") == "true" -> "hw7-evidence"
+            args.getString("hw6Screenshots") == "true" -> "hw6-evidence"
+            else -> return
+        }
         compose.waitForIdle()
         SystemClock.sleep(350)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val directory = File(instrumentation.targetContext.filesDir, "hw6-evidence").apply { mkdirs() }
+        val directory = File(instrumentation.targetContext.filesDir, destination).apply { mkdirs() }
         val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         try {
             File(directory, "$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }

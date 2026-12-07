@@ -82,7 +82,11 @@ class AssignmentRepositoryTest {
             calls += it.operation
             it.operation == RemoteOperation.Upsert && it.attempt == 1
         })
-        val repository = CachedAssignmentRepository(local, remote)
+        val repository = CachedAssignmentRepository(
+            local, remote,
+            FilePendingAssignmentChanges(folder.root.resolve("pending.txt"), StandardTestDispatcher(testScheduler)),
+            applyRemoteSnapshot = false,
+        )
         repository.load()
         val assignment = item("Локальная запись")
         val snapshots = async { repository.observeAssignments().take(3).toList() }
@@ -110,7 +114,11 @@ class AssignmentRepositoryTest {
             calls += it.operation
             it.operation == RemoteOperation.Load && it.attempt == 2
         }, initial = listOf(old))
-        val repository = CachedAssignmentRepository(local, remote)
+        val repository = CachedAssignmentRepository(
+            local, remote,
+            FilePendingAssignmentChanges(folder.root.resolve("pending.txt"), StandardTestDispatcher(testScheduler)),
+            applyRemoteSnapshot = false,
+        )
         local.save(old)
         val refresh = async { repository.refreshFromBackend() }
         runCurrent()

@@ -47,6 +47,7 @@ internal fun PlannerScreen(
                     val message = when (event) {
                         AssignmentEvent.RefreshUnavailable -> R.string.remote_load_error
                         AssignmentEvent.ChangesNotSynchronized -> R.string.remote_write_error
+                        AssignmentEvent.RetryUnavailable -> R.string.remote_retry_error
                     }
                     Log.i("PlannerNotice", "show notice=$event")
                     host.showSnackbar(resources.getString(message))

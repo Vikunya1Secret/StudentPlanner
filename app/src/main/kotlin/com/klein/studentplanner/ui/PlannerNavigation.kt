@@ -89,6 +89,7 @@ internal fun PlannerNavigation(state: () -> AssignmentListState, onAction: (Assi
                     if (navController.canAct(entry)) onAction(AssignmentAction.SetDone(id, done))
                 },
                 onRetry = { if (navController.canAct(entry)) onAction(AssignmentAction.Load) },
+                onRetryNetwork = { if (navController.canAct(entry)) onAction(AssignmentAction.RetryNetwork) },
             )
         }
         composable<AssignmentEditorRoute>(
