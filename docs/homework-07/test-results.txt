@@ -1,0 +1,21 @@
+MockWebServer, Gradle JUnit report 2026-12-07
+Tests=14, failures=0, errors=0, skipped=0
+
+PASS  repeatedRevisionConflictIsBoundedAndOther400DoesNotRetry
+PASS  missingCredentialMakesNoHttpRequest
+PASS  stalePostReconcilesTargetWithLatestListThenUpdatesItOnce
+PASS  serializesConcurrentMutationsWithNewRevisionForEachOne
+PASS  cancellationCancelsOkHttpCall
+PASS  loadsListAndSingleObjectWithBearerAndSkipsForeignPayload
+PASS  disconnectSurfacesAsIOException
+PASS  failedDeletionRemainsHiddenAcrossRestartUntilManualRetry
+PASS  createsUpdatesAndDeletesWithSequentialRevisionsAndCorrectEpochUnits
+PASS  firstRemoteLoadPreservesExistingLocalCacheWithoutAutomaticallyUploadingIt
+PASS  failedSaveSurvivesProcessRestartAndRemoteLoadThenSucceedsOnManualRetry
+PASS  anAlreadyAppliedDeletionConvergesOnManualRetryWithoutChangingAnotherObject
+PASS  localWriteRemainsResponsiveAndLateRemoteListCannotReplaceIt
+PASS  rejectsUnauthorizedAndServerErrorAndDoesNotRedirectBearer
+
+Lint: errors=0, warnings=26
+Gradle: BUILD SUCCESSFUL in 52s
+Android / Pixel 7 API 36: OK (16 tests)

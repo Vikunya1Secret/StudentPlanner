@@ -1,0 +1,14 @@
+7 December 2026
+
+Windows: GET /todo/objects with runtime Bearer credential
+Result: no HTTP response before the 15 s timeout (TaskCanceledException).
+
+Windows: unauthenticated HTTPS request to /todo/objects
+Result: connection to TCP port 443 timed out (curl 28; HTTP 000).
+
+Pixel 7 / API 36: first launch with private runtime credential
+AssignmentRepository: Synchronization unavailable (SocketTimeoutException)
+AssignmentStore: queued notice=RefreshUnavailable
+PlannerNotice: show notice=RefreshUnavailable
+
+No remote POST, PUT or DELETE was attempted because the initial GET did not return a revision.
